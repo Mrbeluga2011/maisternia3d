@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e"><meta name="mobile-web-app-capable" content="yes">
 <title>Майстерня 3D</title>
 <meta name="claude:search" content="3D-редактор зі справжнім ШІ-агентом Claude, який сам думає, будує, перевіряє й виправляє моделі. 3D-редактор у браузері, схожий на спрощений Blender, з вибором мови (українська, англійська, російська), збереженням проєктів, чатом із ШІ-помічником і режимом редагування вершин, ребер та граней з видавлюванням. Темна чорна студійна сцена із сіткою, інтерфейс у стилі Roblox Studio, вкладки Модель, Текстури, ШІ і плаваюче вікно ШІ. Blender-like modeler with AI builder and AI texture painter, Roblox Studio style move/rotate/scale handles,, texture painting on 3D models and on a 2D image.">
 <style>
@@ -84,7 +85,28 @@ input[type=number]{font:inherit;padding:4px;border:1px solid var(--line);border-
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 #bSave:disabled{opacity:.65;cursor:wait}#bSave[aria-busy="true"]{pointer-events:none}#aiSet[hidden]{display:none!important}#aiSet:not([hidden]){display:flex!important}#loadscr{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--ink);font:600 20px system-ui,sans-serif;transition:opacity .4s}#loadscr.hide{opacity:0;pointer-events:none}.lsp{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:lsr .9s linear infinite}@keyframes lsr{to{transform:rotate(360deg)}}
 .lbar{width:220px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.lbar i{display:block;height:100%;width:0;background:var(--accent);animation:lfill 1.5s ease-out forwards}@keyframes lfill{to{width:100%}}.pbox{animation:pbin .35s}.pc{animation:pcin .4s both;transition:transform .15s}.pc:hover{transform:translateY(-3px);border-color:var(--accent)}.pc:nth-child(2){animation-delay:.06s}.pc:nth-child(3){animation-delay:.12s}.pc:nth-child(4){animation-delay:.18s}.pc:nth-child(n+5){animation-delay:.24s}@keyframes pbin{from{opacity:0;transform:scale(.96)}}@keyframes pcin{from{opacity:0;transform:translateY(14px)}}
+#logEl .m,.m.a,.m.u{animation:mIn .3s}@keyframes mIn{from{opacity:0;transform:translateY(6px)}}
+#pp.home{background:var(--bg);align-items:flex-start;justify-content:center;overflow:auto}#pp.home .pbox{max-height:none;width:min(900px,96vw);border:0;background:transparent;margin-top:6vh}#pp.home [data-pclose]{display:none}#pp.home .ph b{font-size:22px}
 #pp{position:fixed;inset:0;z-index:40;background:#000b;display:none;align-items:center;justify-content:center;padding:12px}.pbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:min(760px,96vw);max-height:90vh;display:flex;flex-direction:column;color:var(--ink)}.ph{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}.pa{display:flex;gap:6px}.pnote{color:var(--mut);font-size:12px;padding:6px 14px 0}.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:12px 14px;overflow:auto}.pc{position:relative;background:var(--bar);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer}.pc.on{border-color:var(--accent)}.pi{aspect-ratio:16/10;background:#141518;display:flex;align-items:center;justify-content:center;font-size:30px}.pi img{width:100%;height:100%;object-fit:cover;display:block}.pn{padding:6px 8px 0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd{padding:0 8px 8px;color:var(--mut);font-size:11px}.pc button{position:absolute;top:4px;right:4px;padding:2px 6px}.pe{color:var(--mut);padding:20px;grid-column:1/-1;text-align:center}
+/* ---------- телефони ---------- */
+html{-webkit-text-size-adjust:100%}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}button,select,input{touch-action:manipulation}
+@media (pointer:coarse){button,select{min-height:38px}.tools button,.ribbon .big{min-width:44px}.vb{min-width:38px;min-height:38px}}
+@media (max-width:800px){
+ body{height:100dvh}.tb{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:5px 8px;-webkit-overflow-scrolling:touch}.tb>*{flex:0 0 auto}.tb b{display:none}#pname{width:130px}#expF,#bExp{display:none}
+ input,select,textarea{font-size:16px!important}
+ .ribbon,.tabs{-webkit-overflow-scrolling:touch}.pane{min-height:60px}
+ .app{grid-template-columns:50px minmax(0,1fr);grid-template-rows:minmax(0,56%) minmax(0,44%)}.tools{overflow-y:auto;padding:4px;gap:3px}
+ aside{overflow:auto;-webkit-overflow-scrolling:touch}
+ .vside{transform:scale(.72);transform-origin:top right;right:4px;top:4px}.vbar{left:4px;top:4px;max-width:calc(100% - 90px);flex-wrap:wrap;gap:4px;padding:3px 4px}
+ .hint{display:none}
+ #aiw{left:6px;right:6px;bottom:6px;height:58%;max-height:calc(100dvh - 90px)}
+ #pp{padding:0}#pp:not(.home) .pbox{width:100vw;max-height:100dvh;border-radius:0}.pg{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:10px}#pp.home .pbox{margin-top:2vh}#pp.home .ph b{font-size:18px}.pc button{min-width:36px;min-height:36px}
+ .toast{max-width:90vw}
+}
+@media (max-width:900px) and (orientation:landscape) and (max-height:520px){
+ .app{grid-template-columns:50px minmax(0,1fr) 190px;grid-template-rows:minmax(0,1fr)}aside{grid-column:auto;border-left:1px solid var(--line);border-top:0}
+ #aiw{width:min(340px,60vw);left:auto;right:6px;height:calc(100dvh - 70px)}.pane{min-height:48px}.tabs button{padding:3px 10px}
+}
 </style>
 </head>
 <body>
@@ -626,9 +648,22 @@ var NSTOP={'таке':1,'what':1,'how':1,'the':1,'you':1,'can':1,'про':1,'д�
 function nnStems(s){var u={};return String(s).toLowerCase().replace(/[’ʼ`]/g,"'").replace(/[^a-zа-яіїєґё0-9' ]+/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!NSTOP[w]}).map(function(w){return w.slice(0,5)}).filter(function(w){if(u[w])return false;u[w]=1;return true})}
 function nnBusy(on){busyAI=on;var b=document.getElementById('bAI');if(b)b.textContent=on?'■':t('ai')}
 function nnSave(){}
+var AIABBR={'пр':'наприклад','плс':'будь ласка','пжл':'будь ласка','дяк':'дякую','прив':'привіт','ств':'створи','буд':'побудуй','зроб':'зроби','тд':'так далі'},AIVOC=null;
+function aiDist(a,b){var m=a.length,n=b.length,d=[],i,j,c;for(i=0;i<=m;i++){d[i]=[i];for(j=1;j<=n;j++)d[i][j]=i?0:j}for(i=1;i<=m;i++)for(j=1;j<=n;j++){c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function aiNorm(text){if(/=>|->/.test(text)||/^\s*(запам|навчи|вивчи|remember|learn)/i.test(text))return text;
+ if(!AIVOC){var v={};'створи зроби побудуй додай перероби знайди покажи шукай обертай крути підстрибуй пульсуй хитайся зупини анімацію перефарбуй більше менше вище привіт дякую допоможи картинку фото зображення колір крижаний золотий скляний неоновий дерев’яний великий малий маленький огромный'.split(' ').forEach(function(w){v[w]=1});Object.keys(NAMEL).forEach(function(k){NAMEL[k].forEach(function(n){n.toLowerCase().split(' ').forEach(function(w){v[w]=1})})});[NBG,NSM].forEach(function(a){a.forEach(function(w){v[w]=1})});AIVOC=Object.keys(v).filter(function(w){return w.length>=3})}
+ var stems=Object.keys(COL);
+ return text.replace(/[A-Za-zА-Яа-яІіЇїЄєҐґ'’]+/g,function(w){var l=w.toLowerCase();if(AIABBR[l])return AIABBR[l];if(l.length<4)return w;
+  if(AIVOC.indexOf(l)>=0)return w;
+  for(var i=0;i<stems.length;i++)if(l.indexOf(stems[i])===0)return w;
+  for(i=0;i<AIVOC.length;i++){var vw=AIVOC[i];if(vw.length>=5&&l.length>vw.length&&l.indexOf(vw.slice(0,5))===0)return w}
+  var best=null,bd=9,tie=false,th=l.length<=4?1:2;
+  AIVOC.forEach(function(vw){if(Math.abs(vw.length-l.length)>th)return;var d=aiDist(l,vw);if(d<=th&&(d<=1||vw[0]===l[0])){if(d<bd){bd=d;best=vw;tie=false}else if(d===bd&&vw!==best)tie=true}});
+  return best&&!tie?best:w})}
+function aiType(w,x){clearInterval(w._ty);var n=0,len=x.length,st=Math.max(1,Math.ceil(len/80)),tn=document.createTextNode('');w.textContent='';w.appendChild(tn);w._ty=setInterval(function(){n+=st;tn.nodeValue=x.slice(0,n);logEl.scrollTop=logEl.scrollHeight;if(n>=len)clearInterval(w._ty)},20)}
 function gBtn(w,q,im){var a=document.createElement('a');a.href='https://www.google.com/'+(im?'search?tbm=isch&':'search?')+'q='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';a.textContent=im?'🔎 Більше в Google Картинках':'🔎 Шукати в Google';a.style.cssText='display:inline-block;margin-top:6px;color:var(--accent)';w.appendChild(document.createElement('br'));w.appendChild(a)}
-async function nnAI(text){nnBusy(true);var st={user:false};aiSt=st;aiAbort={abort:function(){st.user=true}};var w=bub('a','🧠 …');
- function say(x){w.textContent=x;logEl.scrollTop=logEl.scrollHeight}
+async function nnAI(text){text=aiNorm(text);nnBusy(true);var st={user:false};aiSt=st;aiAbort={abort:function(){st.user=true}};var w=bub('a','🧠 …');
+ function say(x){if(/^🤔|^🔎 Шукаю/.test(x)||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){clearInterval(w._ty);w.textContent=x;logEl.scrollTop=logEl.scrollHeight}else aiType(w,x)}
  try{
   if(await aiExtra(text,say,w))return;var cf0=nnConf(text),bi0=/(створи|зроби|побудуй|make|build|create|создай|сделай|построй)/i.test(text)&&cf0.s>=.22;if(NN.pend){var pq=NN.pend;NN.pend=null;if(/^(пропусти|skip|не знаю)$/i.test(text.trim())){say('🧠 Добре, пропускаю.');return}
    if(!bi0&&!/^(запам|навчи|вивчи|remember|learn|ні,|нет,|no,)/i.test(text)&&!/\?\s*$/.test(text)){nnKB().push({q:pq,a:text.trim()});NN.kv=null;nnSave();say('🧠 Дякую! Запам’ятала: «'+pq+'» → «'+text.trim()+'». Тепер знаю '+nnKB().length+' фактів.');return}}
@@ -636,7 +671,7 @@ async function nnAI(text){nnBusy(true);var st={user:false};aiSt=st;aiAbort={abor
   if(!bi0&&/^(що|хто|де|what|who|where|что|кто|где|розкажи|tell me|поясни|explain)(\s|$)/i.test(text.trim())){say('🔎 Шукаю в інтернеті…');var wk=await wikiAsk(text);if(wk){nnKB().push({q:(wk.topic+' '+text.replace(/[?!.]+$/,'')).trim(),a:wk.a,s:'w'});NN.kv=null;XT.wiki++;nnSave();xlog('📖 Вивчила з Вікіпедії: «'+wk.title+'»');say('📖 «'+wk.title+'» (Вікіпедія):\n'+wk.a+'\n\n🧠 Запам’ятала це.');return}}
   if(!NN.ready){nnBoot();say('🧠 Ще навчаюсь'+(NN.prog?': '+NN.prog.replace('🧠 ',''):'')+'. Говорити зі мною вже можна, а моделі буду будувати за хвилину.');return}
   var cf=nnConf(text);
-  if(cf.s<.22){var r=run(text);if(r){say(r);return}if(/\?\s*$|^(що|як|хто|де|коли|чому|яка|який|яке|скільки|what|how|who|where|why|when|что|как|кто|где|почему)\s/i.test(text.trim())){say('🧠 Цього не знаю в пам’яті й у Вікіпедії.');gBtn(w,text.trim())}else say('🧠 Не зрозуміла. Можу побудувати: '+Object.keys(NAMEL).map(function(k){return NAMEL[k][0]}).join(', ')+'. Або запитай щось про студію.');return}
+  if(cf.s<(AIBV.test(text)?.22:text.trim().split(/\s+/).length<=4?.4:9)){var r=run(text);if(r){say(r);return}if(/\?\s*$|^(що|як|хто|де|коли|чому|яка|який|яке|скільки|what|how|who|where|why|when|что|как|кто|где|почему)\s/i.test(text.trim())){say('🧠 Цього не знаю в пам’яті й у Вікіпедії.');gBtn(w,text.trim())}else say('🧠 Не зрозуміла. Можу побудувати: '+Object.keys(NAMEL).map(function(k){return NAMEL[k][0]}).join(', ')+'. Або запитай щось про студію.');return}
   await aiThink(say);var pc=aiMake(text);if(!pc){say('🧠 Нічого не згенерувала, спробуй інакше.');return}var parts={length:pc};
   say('🧠 Нейромережа згенерувала: '+parts.length+' частин (впевненість '+Math.round(Math.min(1,cf.s)*100)+'%, схоже на «'+cf.n+'»). Не подобається — натисни ще раз, дам інший варіант.');
  }catch(e){say('🧠 Помилка: '+(e&&e.message||e))}
@@ -1313,10 +1348,10 @@ async function pRender(){var B=document.getElementById('pB');if(!B)return;var l=
 async function pOpen(id){await pAuto();var d=await store.load(id);if(!d){msg('Не вдалося відкрити проєкт');return}var l=await store.list(),meta=l.filter(function(x){return x.id===id})[0]||{};leave();deser(d);cur={id:id,name:meta.name||t('newName')};pname.value=cur.name;LS.set('m3d.autoId',id);LS.set('m3d.auto',d);LS.set('m3d.autoName',cur.name);select(null);uhU=[];uhR=[];pClose();msg('Відкрито: '+cur.name)}
 async function pDel(id){if(!confirm('Видалити проєкт?'))return;try{await store.del(id);await idbOp('readwrite','th:'+id).catch(function(){})}catch(e){}if(id===cur.id){newProject();LS.set('m3d.autoId','')}pRender()}
 function pClose(){if(pPanel)pPanel.style.display='none'}
-function pShow(){if(!pPanel){pPanel=document.createElement('div');pPanel.id='pp';pPanel.innerHTML='<div class="pbox"><div class="ph"><b>📁 Мої проєкти</b><span class="pa"><button type="button" class="pri" data-pnew="1">+ Новий</button><button type="button" data-pclose="1">✕</button></span></div><div class="pnote">Усе зберігається автоматично в цьому браузері</div><div id="pB" class="pg"></div></div>';document.body.appendChild(pPanel);
+function pShow(home){if(!pPanel){pPanel=document.createElement('div');pPanel.id='pp';pPanel.innerHTML='<div class="pbox"><div class="ph"><b>📁 Мої проєкти</b><span class="pa"><button type="button" class="pri" data-pnew="1">+ Новий</button><button type="button" data-pclose="1">✕</button></span></div><div class="pnote">Усе зберігається автоматично в цьому браузері</div><div id="pB" class="pg"></div></div>';document.body.appendChild(pPanel);
  pPanel.addEventListener('click',function(e){var t0=e.target;if(t0===pPanel||t0.closest('[data-pclose]'))return pClose();if(t0.closest('[data-pnew]')){pAuto().then(function(){newProject();LS.set('m3d.autoId','');pClose()});return}var d=t0.closest('[data-pdel]');if(d)return pDel(d.dataset.pdel);var c=t0.closest('[data-pid]');if(c)pOpen(c.dataset.pid)})}
- pPanel.style.display='flex';pRender()}
-document.getElementById('bProj').onclick=pShow;pname.addEventListener('change',function(){pAuto()});
+ pPanel.classList.toggle('home',!!home);pPanel.querySelector('.ph b').textContent=home?'🧊 Майстерня 3D — оберіть проєкт':'📁 Мої проєкти';pPanel.style.display='flex';pRender()}
+document.getElementById('bProj').onclick=function(){pShow()};pname.addEventListener('change',function(){pAuto()});
 /* ---------- v3: думає, варіює, править, анімує, шукає картинки ---------- */
 function anTick(){var t=performance.now()/1000;objs.forEach(function(o){var a=o.userData.an,b=o.userData.b0;if(!a){if(b){o.position.y=b.y;o.rotation.y=b.ry;o.rotation.z=b.rz;o.scale.copy(b.s);o.userData.b0=null}return}if(!b)b=o.userData.b0={y:o.position.y,ry:o.rotation.y,rz:o.rotation.z,s:o.scale.clone()};o.position.y=b.y;o.rotation.y=b.ry;o.rotation.z=b.rz;o.scale.copy(b.s);if(a==='spin')o.rotation.y=b.ry+t*1.2;else if(a==='bob')o.position.y=b.y+Math.abs(Math.sin(t*3))*.8;else if(a==='pulse')o.scale.multiplyScalar(1+Math.sin(t*3)*.12);else if(a==='sway')o.rotation.z=b.rz+Math.sin(t*2)*.25})}
 function anBase(){objs.forEach(function(o){var b=o.userData.b0;if(b){o.position.y=b.y;o.rotation.y=b.ry;o.rotation.z=b.rz;o.scale.copy(b.s)}})}
@@ -1326,7 +1361,10 @@ var AIST=[[/(крижан|льодян|icy|\bice\b)/,{c:['#cfefff','#a8dcf5','#e
 function aiStyle(text){var s=text.toLowerCase();for(var i=0;i<AIST.length;i++)if(AIST[i][0].test(s)){var d=AIST[i][1];(NN.lastObjs||[]).forEach(function(m){var mt=m.material;mt.color.set(d.c[Math.floor(Math.random()*d.c.length)]);mt.roughness=d.r;mt.metalness=d.m;if(d.o){mt.transparent=true;mt.opacity=d.o}if(d.e){mt.emissive.copy(mt.color);mt.emissiveIntensity=d.e}mt.needsUpdate=true});return}}
 function aiJit(parts,text){var st=AIST.some(function(a){return a[0].test(text.toLowerCase())}),f0=.9+Math.random()*.25,j=function(v){return Math.max(0,Math.min(255,v+Math.round((Math.random()-.5)*34)))};return parts.map(function(d){var f=f0*(.95+Math.random()*.1);d.s=d.s.map(function(v){return Math.max(.08,Math.round(v*f*100)/100)});d.p=[d.p[0]+(Math.random()-.5)*.12,d.p[1]*f0,d.p[2]+(Math.random()-.5)*.12];if(!st){var n=parseInt(d.c.slice(1),16);d.c='#'+((1<<24)+(j(n>>16&255)<<16)+(j(n>>8&255)<<8)+j(n&255)).toString(16).slice(1)}return d})}
 function aiMake(txt){var parts=aiJit(nnGen(txt),txt);if(!parts.length)return 0;var ox=0;if(objs.length){ox=-1e9;objs.forEach(function(o){ox=Math.max(ox,new THREE.Box3().setFromObject(o).max.x)});ox+=3}uhPush();build({add:parts.map(function(d){d.p[0]+=ox;return d})});NN.lastObjs=(build.last||[]).slice();aiStyle(txt);NN.lastText=txt;if(!em.on)focusSel(true);return parts.length}
+
+var AIBV=/(створи|зроби|побудуй|make|build|create|создай|сделай|построй|намалюй|додай)/i,AISM=[[/^(привіт|привет|вітаю|добр\S*\s*(день|ранок|вечір)|добрий|здоров|hello|hi|hey|хай|ку|салют)(?![а-яіїєґ])/i,['Привіт! 👋 Що будуємо? Напиши, наприклад, «створи крижаний міст».','Привіт! Я Майстерня 3D. Можу будувати моделі, змінювати їх, анімувати й шукати картинки.']],[/(як\s+(в\s+тебе\s+)?справи|як\s+ти|як\s+життя|how are you|що нового)/i,['Дякую, добре! Готова будувати. Що створимо?','Чудово! А в тебе як? Давай щось збудуємо.']],[/(дякую|дяки|спасибі|спасибо|thanks|thank you)/i,['Будь ласка! 😊','Завжди рада допомогти!']],[/(хто\s+ти|як\s+тебе\s+звати|що\s+ти\s+(вмієш|можеш)|what can you do|who are you|допоможи|допомога|help)/i,['Я нейромережа цієї студії. Вмію: «створи [щось]» (дерево, будинок, міст, робот…), «перероби», «більше/вище», «перефарбуй у синій», «обертай», «знайди картинку кота», а ще відповідаю на питання.']],[/^(бувай|па-?па|до побачення|до зустрічі|bye)/i,['До зустрічі! Проєкт зберігається автоматично. 👋']]];
 async function aiExtra(text,say,w){var s=text.toLowerCase().trim(),g=aiGrp(),i;
+ if(!AIBV.test(s)){for(i=0;i<AISM.length;i++)if(AISM[i][0].test(s)){say('🧠 '+nnPick(AISM[i][1]));return true}}
  var am=/(обертай|крути|spin)/.test(s)?'spin':/(підстриб|стриб|bounce)/.test(s)?'bob':/(пульс|pulse)/.test(s)?'pulse':/(хита|гойда|sway)/.test(s)?'sway':/(зупини анім|без анімац|stop anim)/.test(s)?'':null;
  if(am!==null){(g.length?g:objs).forEach(function(o){o.userData.an=am||null});say(am?'🎬 Анімація «'+am+'» увімкнена. Напиши «зупини анімацію», щоб вимкнути.':'⏹ Анімацію вимкнено.');return true}
  if(/(перероб|інакше|ще раз|redo|regenerate)/.test(s)){if(!NN.lastText){say('🧠 Спершу попроси щось побудувати.');return true}g.forEach(rem);await aiThink(say);aiMake(NN.lastText);say('🔁 Переробила: вийшов інший варіант. Можна ще раз або «більше», «вище», «перефарбуй у синій».');return true}
@@ -1352,7 +1390,7 @@ uhU=[];uhR=[];
  $('mMir').onclick=function(){if(sel&&!em.on){uhPush();var c=cloneObj(sel);c.position.x=-sel.position.x;c.rotation.y=-sel.rotation.y;c.rotation.z=-sel.rotation.z;if(Math.abs(c.position.x-sel.position.x)<.05)c.position.x+=2.2;select(c)}};
  $('mGnd').onclick=function(){if(sel&&!em.on){uhPush();rest(sel,sel.position.x,sel.position.z,0)}};
  var last=null;window.matSync=function(){if(!sel){last=null;return}if(sel===last)return;last=sel;var m=sel.material;$('mR').value=m.roughness;$('mM').value=m.metalness;$('mO').value=m.opacity;$('mE').value=m.emissiveIntensity||0;$('mW').checked=!!m.wireframe}})();
-setTimeout(function(){var l=document.getElementById('loadscr');if(l){l.classList.add('hide');setTimeout(function(){l.remove()},450);pShow()}},1700);
+setTimeout(function(){var l=document.getElementById('loadscr');if(l){l.classList.add('hide');setTimeout(function(){l.remove()},450);pShow(1)}},1700);
 (function loop(){requestAnimationFrame(loop);animStep();fly();anTick();gizUpd();ui();matSync();updCube();statUpd();if(helper&&sel)helper.update();renderer.render(scene,cam)})();
 })();
 </script>
