@@ -636,7 +636,51 @@ function nnParts(){var all=new THREE.Box3();objs.forEach(function(o){o.updateMat
 async function nnAutoSave(){return;var name=(pname.value||'').trim();if(!NN.ready||NN.training||busyAI||objs.length<3||!name||name===t('newName'))return;
  NN.ex=NN.ex.filter(function(e){return e.name!==name});NN.ex.push({name:name,parts:nnParts()});NN.vc=null;NN.training=1;
  try{await nnTrain(300,null);nnSave();msg('🧠 Навчилась на «'+name+'»');xlog('🧠 Навчилась на проєкті «'+name+'»')}catch(e){}finally{NN.training=0}}
-function nnKB(){if(!NN.kb)NN.kb=KBSEED.map(function(x){return{q:x[0],a:x[1]}});if(!NN.kbx&&typeof KBX!=='undefined'){NN.kbx=1;var have={};NN.kb.forEach(function(e){have[e.q]=1});KBX.forEach(function(x){if(!have[x[0]])NN.kb.push({q:x[0],a:x[1]})})}return NN.kb}
+window.M3D={wiki:function(f){wikiAsk=f(wikiAsk)},talk:function(f){nnTalk=f(nnTalk)},kb:function(){kbOpen()}};
+/* ---------- автонавчання (поки сайт відкритий) ---------- */
+(function(){var hb=document.querySelector('#aiw .hb'),head=document.getElementById('aih');if(!hb||!head)return;
+ var on=false,busy=false,timer=0,box=document.createElement('div'),btn=document.createElement('button');
+ var TOPICS=['cat','dog','horse','bird','fish','flower','tree','mountain','castle','bridge','car','train','airplane','ship','planet','rocket','robot','chair','house','fruit'];
+ box.style.cssText='display:none;padding:6px 10px;border-bottom:1px solid var(--line);color:var(--mut);max-height:150px;overflow:auto';
+ btn.textContent='🎓';btn.title='Автонавчання: увімкнути або зупинити';hb.insertBefore(btn,hb.firstChild);head.parentNode.insertBefore(box,head.nextSibling);
+ function show(text,img){xlog(text);box.textContent=text;if(img){img.style.cssText='display:block;max-width:100%;max-height:90px;margin-top:4px';box.appendChild(img);window.M3D.pic=img.src;stepsDraw()}}
+ function keep(q,a,url){var kb=nnKB();if(kb.some(function(e){return e.u===url}))return false;
+  kb.push({q:q,a:a,u:url,s:'auto'});var auto=kb.filter(function(e){return e.s==='auto'});if(auto.length>500)kb.splice(kb.indexOf(auto[0]),1);
+  NN.kv=null;nnSave();return true}
+ async function api(host,params){var r=await fetch('https://'+host+'/w/api.php?action=query&format=json&origin=*&'+params);if(!r.ok)throw new Error('сервер відповів '+r.status);
+  var j=await r.json();return Object.values((j.query||{}).pages||{})[0]}
+ async function article(){var lg=Math.random()<.7?'uk':'en';
+  var p=await api(lg+'.wikipedia.org','generator=random&grnnamespace=0&grnlimit=1&prop=extracts|info&exintro=1&explaintext=1&inprop=url');
+  if(!p||!p.extract||p.extract.length<200)return show('📖 Стаття закоротка, пропускаю.');
+  var a=p.extract.slice(0,500)+' (Вікіпедія, CC BY-SA: '+p.fullurl+')';
+  show((keep(p.title,a,p.fullurl)?'📖 Прочитала: ':'📖 Уже знаю: ')+p.title)}
+ async function picture(){var topic=TOPICS[Math.floor(Math.random()*TOPICS.length)];
+  var p=await api('commons.wikimedia.org','generator=search&gsrnamespace=6&gsrlimit=1&gsroffset='+Math.floor(Math.random()*40)+'&gsrsearch='+encodeURIComponent(topic+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=330');
+  var i=p&&p.imageinfo&&p.imageinfo[0];if(!i)return show('👁 Картинку не знайдено.');
+  var M=await imgModels(show);if(!M.mn&&!M.coco)throw new Error(M.err||'моделі зору не завантажились');
+  var im=new Image();im.crossOrigin='anonymous';await withTO(new Promise(function(ok,no){im.onload=ok;im.onerror=function(){no(new Error('картинка не завантажилась'))};im.src=i.thumburl}),30000);
+  var seen=[];if(M.coco)(await M.coco.detect(im)).forEach(function(o){var n=COCO[o.class]||o.class;if(o.score>.5&&seen.indexOf(n)<0)seen.push(n)});
+  if(M.mn){var c=(await M.mn.classify(im))[0];if(c&&c.probability>.2)seen.push(c.className.split(',')[0])}
+  if(!seen.length)return show('👁 Не впізнала, що на картинці.',im);
+  var lic=((i.extmetadata||{}).LicenseShortName||{}).value||'див. сторінку',name=p.title.replace(/^File:|\.\w+$/g,'');
+  keep('картинка '+topic+' '+name,'Модель бачить на ній: '+seen.join(', ')+'. Ліцензія: '+lic+'. Джерело: '+i.descriptionurl,i.descriptionurl);
+  show('👁 Розглянула ('+topic+'): '+seen.join(', '),im)}
+ var step=0,li=0,LESSONS=['Квадратний корінь','Дріб','Відсоток','Рівняння','Теорема Піфагора','Частини мови','Фотосинтез','Клітина','Закони Ньютона','Атом','Сонячна система','Київська Русь','Материк','Алгоритм'];
+ async function lesson(){var t=LESSONS[li++%LESSONS.length];show('📚 Шукаю урок: '+t);
+  var p=await api('uk.wikipedia.org','titles='+encodeURIComponent(t)+'&redirects=1&prop=extracts|info&exintro=1&explaintext=1&inprop=url');
+  if(!p||!p.extract)return show('📚 Не знайшла урок: '+t);
+  show((keep(t,p.extract.slice(0,700)+' (Вікіпедія, CC BY-SA: '+p.fullurl+')',p.fullurl)?'📚 Вивчила урок: ':'📚 Повторила: ')+t)}
+ var THEMES=['Blender 3D графіка','тривимірне моделювання','Roblox','історія України','всесвітня історія','математика','фізика','хімія','біологія','географія','інформатика','мова програмування','космос','тварини','мистецтво','дизайн','мовознавство','кіно','мультфільм','відеогра'],ti=0;
+ async function theme(){var t=THEMES[ti++%THEMES.length];show('🔎 Шукаю статтю на тему: '+t);
+  var p=await api('uk.wikipedia.org','generator=search&gsrnamespace=0&gsrlimit=1&gsroffset='+Math.floor(Math.random()*80)+'&gsrsearch='+encodeURIComponent(t)+'&prop=extracts|info&exintro=1&explaintext=1&inprop=url');
+  if(!p||!p.extract||p.extract.length<200)return show('📖 Стаття закоротка, пропускаю.');
+  show((keep(p.title,p.extract.slice(0,500)+' (Вікіпедія, CC BY-SA: '+p.fullurl+')',p.fullurl)?'📖 Вивчила ('+t+'): ':'📖 Уже знаю: ')+p.title)}
+ async function tick(){if(!on||busy)return;if(!document.hidden){busy=true;try{await[theme,picture,lesson,theme,picture,article][step++%6]()}catch(e){show('⚠ '+(e&&e.message||e))}busy=false}
+  clearTimeout(timer);if(on)timer=setTimeout(tick,30000)}
+ window.M3D.start=function(){if(!on)btn.onclick()};
+ btn.onclick=function(){on=!on;btn.style.background=on?'var(--accent)':'';box.style.display=on?'block':'none';clearTimeout(timer);if(on){show('🎓 Починаю вчитися…');tick()}};
+})();
+function nnKB(){if(!NN.kb)NN.kb=KBSEED.map(function(x){return{q:x[0],a:x[1]}});if(!NN.kbx&&typeof KBX!=='undefined'){NN.kbx=1;var have={};NN.kb.forEach(function(e){have[e.q]=1});KBX.forEach(function(x){if(!have[x[0]])NN.kb.push({q:x[0],a:x[1]})})}nnLoad();return NN.kb}
 function nnTalk(text){var s=text.trim(),kb=nnKB(),m=/^(запам.ятай|запамятай|навчи|вивчи|remember|learn|запомни)\s*[:\-]?\s*(.+?)\s*(=>|->|=)\s*(.+)$/i.exec(s);
  if(m){kb.push({q:m[2],a:m[4]});xlog('🎓 Ти навчив: «'+m[2]+'»');NN.kv=null;nnSave();return '🧠 Запам’ятала: «'+m[2]+'» → «'+m[4]+'». Тепер знаю '+kb.length+' фактів.'}
  var c=/^(ні|нет|no)[,.!]?\s*(правильно|правильный ответ|correct)\s*[:\-]?\s*(.+)$/i.exec(s);
@@ -647,7 +691,10 @@ function nnTalk(text){var s=text.trim(),kb=nnKB(),m=/^(запам.ятай|за�
 var NSTOP={'таке':1,'what':1,'how':1,'the':1,'you':1,'can':1,'про':1,'для':1,'мені':1,'скажи':1,'розкажи':1,'tell':1,'about':1,'які':1,'яка':1,'який':1,'яке':1,'are':1,'does':1,'мене':1,'тебе':1,'where':1,'when':1,'коли':1,'where':1,'дай':1,'будь':1,'ласка':1};
 function nnStems(s){var u={};return String(s).toLowerCase().replace(/[’ʼ`]/g,"'").replace(/[^a-zа-яіїєґё0-9' ]+/g,' ').split(/\s+/).filter(function(w){return w.length>2&&!NSTOP[w]}).map(function(w){return w.slice(0,5)}).filter(function(w){if(u[w])return false;u[w]=1;return true})}
 function nnBusy(on){busyAI=on;var b=document.getElementById('bAI');if(b)b.textContent=on?'■':t('ai')}
-function nnSave(){}
+function nnSave(){if(!NN.kb)return;var base=new Map(KBSEED.concat(typeof KBX!=='undefined'?KBX:[])),have=new Set(NN.kb.map(function(e){return e.q}));
+ LS.set('m3d.kb',JSON.stringify({add:NN.kb.filter(function(e){return base.get(e.q)!==e.a}),del:Array.from(base.keys()).filter(function(q){return !have.has(q)})}))}
+function nnLoad(){if(NN.loaded)return;NN.loaded=1;try{var m=JSON.parse(LS.get('m3d.kb'));if(!m)return;
+ var skip=new Set(m.del.concat(m.add.map(function(e){return e.q})));NN.kb=NN.kb.filter(function(e){return !skip.has(e.q)}).concat(m.add);NN.kv=null}catch(e){}}
 var AIABBR={'пр':'наприклад','плс':'будь ласка','пжл':'будь ласка','дяк':'дякую','прив':'привіт','ств':'створи','буд':'побудуй','зроб':'зроби','тд':'так далі'},AIVOC=null;
 function aiDist(a,b){var m=a.length,n=b.length,d=[],i,j,c;for(i=0;i<=m;i++){d[i]=[i];for(j=1;j<=n;j++)d[i][j]=i?0:j}for(i=1;i<=m;i++)for(j=1;j<=n;j++){c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
 function aiNorm(text){if(/=>|->/.test(text)||/^\s*(запам|навчи|вивчи|remember|learn)/i.test(text))return text;
@@ -671,7 +718,9 @@ async function nnAI(text){text=aiNorm(text);nnBusy(true);var st={user:false};aiS
   if(!bi0&&/^(що|хто|де|what|who|where|что|кто|где|розкажи|tell me|поясни|explain)(\s|$)/i.test(text.trim())){say('🔎 Шукаю в інтернеті…');var wk=await wikiAsk(text);if(wk){nnKB().push({q:(wk.topic+' '+text.replace(/[?!.]+$/,'')).trim(),a:wk.a,s:'w'});NN.kv=null;XT.wiki++;nnSave();xlog('📖 Вивчила з Вікіпедії: «'+wk.title+'»');say('📖 «'+wk.title+'» (Вікіпедія):\n'+wk.a+'\n\n🧠 Запам’ятала це.');return}}
   if(!NN.ready){nnBoot();say('🧠 Ще навчаюсь'+(NN.prog?': '+NN.prog.replace('🧠 ',''):'')+'. Говорити зі мною вже можна, а моделі буду будувати за хвилину.');return}
   var cf=nnConf(text);
-  if(cf.s<(AIBV.test(text)?.22:text.trim().split(/\s+/).length<=4?.4:9)){var r=run(text);if(r){say(r);return}if(/\?\s*$|^(що|як|хто|де|коли|чому|яка|який|яке|скільки|what|how|who|where|why|when|что|как|кто|где|почему)\s/i.test(text.trim())){say('🧠 Цього не знаю в пам’яті й у Вікіпедії.');gBtn(w,text.trim())}else say('🧠 Не зрозуміла. Можу побудувати: '+Object.keys(NAMEL).map(function(k){return NAMEL[k][0]}).join(', ')+'. Або запитай щось про студію.');return}
+  if(cf.s<(AIBV.test(text)?.22:text.trim().split(/\s+/).length<=4?.4:9)){var r=run(text);if(r){say(r);return}if(/\?\s*$|^(що|як|хто|де|коли|чому|яка|який|яке|скільки|what|how|who|where|why|when|что|как|кто|где|почему)\s/i.test(text.trim())){say('🧠 Цього не знаю в пам’яті й у Вікіпедії.');gBtn(w,text.trim())}else if(text.trim().split(/\s+/).length<=4){say('🔎 Шукаю незнайоме слово…');var nk=await wikiAsk(text);
+   if(nk){nnKB().push({q:text.trim(),a:nk.a,s:'w'});NN.kv=null;XT.wiki++;nnSave();xlog('📖 Знайшла незнайоме слово: «'+nk.title+'»');say('📖 «'+nk.title+'» (Вікіпедія):\n'+nk.a)}
+   else{xlog('🔎 Не знайшла: «'+text.trim()+'»');say('🧠 Не знайшла це у Вікіпедії. Можна пошукати в Google:');gBtn(w,text.trim())}}else say('🧠 Не зрозуміла. Можу побудувати: '+Object.keys(NAMEL).map(function(k){return NAMEL[k][0]}).join(', ')+'. Або запитай щось про студію.');return}
   await aiThink(say);var pc=aiMake(text);if(!pc){say('🧠 Нічого не згенерувала, спробуй інакше.');return}var parts={length:pc};
   say('🧠 Нейромережа згенерувала: '+parts.length+' частин (впевненість '+Math.round(Math.min(1,cf.s)*100)+'%, схоже на «'+cf.n+'»). Не подобається — натисни ще раз, дам інший варіант.');
  }catch(e){say('🧠 Помилка: '+(e&&e.message||e))}
@@ -691,7 +740,8 @@ setTimeout(function(){try{var b=atob(document.getElementById('nnw16').textConten
 var XT={math:0,wiki:0,seen:0,imgs:[],log:[],tr:{}},xTm=0;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function xSave(){return;clearTimeout(xTm);xTm=setTimeout(function(){try{idbOp('readwrite','nn.xt',JSON.stringify({math:XT.math,wiki:XT.wiki,seen:XT.seen,imgs:XT.imgs,log:XT.log,tr:XT.tr,steps:NN.steps||0,loss:NN.loss||0})).catch(function(){})}catch(e){}},400)}
-function xlog(s){XT.log.push({t:Date.now(),s:s});if(XT.log.length>300)XT.log.splice(0,XT.log.length-300);xSave()}
+function xlog(s){XT.log.push({t:Date.now(),s:s});if(XT.log.length>300)XT.log.splice(0,XT.log.length-300);xSave();stepsDraw()}
+function stepsDraw(){var d=document.getElementById('m3dSteps');if(!d)return;var im=document.getElementById('m3dPic');if(im&&window.M3D.pic){im.src=window.M3D.pic;im.style.display='block'}var au=nnKB().filter(function(e){return e.s==='auto'}),pics=au.filter(function(e){return e.q.indexOf('картинка ')===0}).length;d.textContent='Збережено: статей '+(au.length-pics)+', картинок '+pics+' (разом до 500)\nКроки (нові зверху)\n'+(XT.log.slice(-40).reverse().map(function(e){return new Date(e.t).toLocaleTimeString('uk')+'  '+e.s}).join('\n')||'Поки порожньо. Увімкни 🎓 або дай приклад.')}
 
 /* ---------- математика ---------- */
 function mGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a}
@@ -720,6 +770,7 @@ function mEval(src,env,deg){env=env||{};var s=String(src),i=0,TR=deg?Math.PI/180
  function expr(){var v=term();for(;;){sk();var c=s[i];if(c==='+'){i++;v+=term()}else if(c==='-'){i++;v-=term()}else return v}}
  var r=expr();sk();if(i<s.length)throw new Error('junk');return r}
 function mNorm(t){var s=' '+String(t).toLowerCase()+' ';
+ s=s.replace(/(\d+(?:[.,]\d+)?)\s*(?:в|у|під|под)\s+(?:корені|коренем|корне|корнем)/g,' sqrt $1 ');
  s=s.replace(/[’ʼ`‘]/g,"'").replace(/(\d),(\d)/g,'$1.$2').replace(/[×·⋅∙]/g,'*').replace(/÷/g,'/').replace(/[−–—]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,' sqrt ').replace(/π/g,' pi ').replace(/\*\*/g,'^')
   .replace(/(\d)\s*:\s*(\d)/g,'$1/$2').replace(/(\d)\s+[xх]\s+(\d)/g,'$1*$2').replace(/(\d)х(\d)/g,'$1*$2');
  [[/помножити на|помножене на|множити на|умножить на|умножи на|\btimes\b|multiplied by/g,'*'],[/поділити на|розділити на|ділити на|поділене на|разделить на|divided by/g,'/'],[/(^|\s)(?:плюс|plus)(?=\s|$)/g,'$1+'],[/(^|\s)(?:мінус|minus|минус)(?=\s|$)/g,'$1-'],
@@ -742,7 +793,7 @@ function mSolveEq(s0){var s=s0.replace(/х/g,'x'),mm=/[0-9x(+\-.][0-9a-z+\-*\/^(
  return head+(roots.length?'Наближені розв’язки: '+roots.slice(0,8).map(function(r){return 'x ≈ '+fmtN(+r.toFixed(6))}).join(',  '):'У межах [−100; 100] розв’язків не знайшла')}
 function mathAns(raw){raw=String(raw||'').trim();if(!raw||raw.length>260)return null;
  var deg=/°|градус|degree|\bdeg\b/i.test(raw),s=mNorm(raw.replace(/°|градусів|градуси|градуса|градус|degrees|degree/gi,' ')),m,nums=(s.match(/\d+(?:\.\d+)?/g)||[]).map(Number),P=fmtN,PI=Math.PI;
- function out(x){XT.math++;if(XT.math%20===0)xSave();return '🧮 '+String(x).replace(/(\d)\.(\d)/g,'$1,$2')}
+ function out(x){x=String(x).replace(/^sqrt (\d+(?:\.\d+)?) × (\d+(?:\.\d+)?) = (.+)$/,function(_,a,b,c){var q=fmtN(Math.sqrt(+a));return '1) √'+a+' = '+q+'\n2) '+q+' × '+b+' = '+c}).replace(/sqrt /g,'√');xlog('🧮 '+x);XT.math++;if(XT.math%20===0)xSave();return '🧮 '+String(x).replace(/(\d)\.(\d)/g,'$1,$2')}
  if(nums.length&&(m=/(\d+(?:\.\d+)?)\s*(?:%|відсотк\S*|процент\S*|percent)\s*(?:від|от|of)\s*(\d+(?:\.\d+)?)/.exec(s)))return out(m[1]+'% від '+m[2]+' = '+m[1]+' · '+m[2]+' / 100 = '+P(+m[1]*+m[2]/100));
  if(nums.length&&/факторіал|factorial/.test(s)){try{return out(nums[0]+'! = '+P(mFact(nums[0])))}catch(e){return out('Факторіал рахую для цілих чисел від 0 до 170.')}}
  if(nums.length>1&&/нсд|найбільш\S* спільн\S* дільник|\bgcd\b/.test(s)){var g=nums.reduce(mGcd);return out('НСД('+nums.join(', ')+') = '+g)}
@@ -950,9 +1001,9 @@ function kbOpen(){var o=document.getElementById('kbp');if(!o){o=document.createE
    else if(a==='export'){var data=JSON.stringify({v:2,kb:kb.filter(function(e){return kbSrc(e)!=='вбудоване'}),imgs:XT.imgs,ex:NN.ex}),a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a2.download='maisternia-znannya.json';a2.click()}
    else if(a==='import'){var fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';fi.onchange=function(){var f=fi.files[0];if(!f)return;f.text().then(function(tx){try{var d=JSON.parse(tx),have={};kb.forEach(function(e){have[e.q]=1});(d.kb||[]).forEach(function(e){if(e&&e.q&&e.a&&!have[e.q])kb.push({q:String(e.q),a:String(e.a),s:e.s})});(d.imgs||[]).forEach(function(e){if(e&&e.l&&e.f)XT.imgs.push(e)});NN.kv=null;nnSave();xSave();xlog('⬆ Імпортовано знання з файлу');kbRender()}catch(x){msg('Не вдалося прочитати файл')}})};fi.click()}});
   o.addEventListener('input',function(ev){if(ev.target.id==='kbQ')document.getElementById('kbF').innerHTML=kbFacts(ev.target.value)})}
- o.style.display='flex';kbRender()}
+ o.style.display='flex';kbRender();var B=document.getElementById('kbB');if(B&&!document.getElementById('m3dSteps')){var d=document.createElement('div');d.id='m3dSteps';d.style.cssText='white-space:pre-wrap;overflow:auto;height:160px;flex:none;padding:8px 12px;border-bottom:1px solid var(--line)';B.parentNode.insertBefore(d,B);var im=document.createElement('img');im.id='m3dPic';im.alt='Остання картинка';im.style.cssText='display:none;max-height:110px;max-width:100%;object-fit:contain;flex:none;margin:6px auto';B.parentNode.insertBefore(im,B)}stepsDraw()}
 (function(){var hb=document.querySelector('#aiw .hb'),aif=document.querySelector('#aiw .aif'),nnb=document.getElementById('aiNN');
- if(hb){var kbb=document.createElement('button');kbb.id='aiKB';kbb.textContent='📚';kbb.title='Що я вивчила: факти, картинки, навчання';kbb.onclick=kbOpen;hb.insertBefore(kbb,nnb||hb.firstChild)}
+ if(hb){var kbb=document.createElement('button');kbb.id='aiKB';kbb.style.display='none';kbb.textContent='📚';kbb.title='Що я вивчила: факти, картинки, навчання';kbb.onclick=kbOpen;hb.insertBefore(kbb,nnb||hb.firstChild)}
  var fin=document.createElement('input');fin.type='file';fin.accept='image/*';fin.multiple=true;fin.style.display='none';document.body.appendChild(fin);
  fin.onchange=function(){[].slice.call(fin.files).slice(0,4).forEach(imgQueue);fin.value=''};
  if(aif){var pb=document.createElement('button');pb.id='bImg';pb.textContent='📎';pb.title='Показати картинку (або перетягни / встав Ctrl+V)';pb.onclick=function(){fin.click()};aif.insertBefore(pb,aif.firstChild)}
@@ -1393,6 +1444,103 @@ uhU=[];uhR=[];
 setTimeout(function(){var l=document.getElementById('loadscr');if(l){l.classList.add('hide');setTimeout(function(){l.remove()},450);pShow(1)}},1700);
 (function loop(){requestAnimationFrame(loop);animStep();fly();anTick();gizUpd();ui();matSync();updCube();statUpd();if(helper&&sel)helper.update();renderer.render(scene,cam)})();
 })();
+</script>
+<script id="m3d-admin">
+(function(){
+var URL_='', KEY=''; // Project URL та publishable (anon) ключ. service_role сюди НЕ вставляти!
+if(!URL_||!KEY){if(location.hash==='#admin')alert('Спочатку підключіть Supabase: впишіть Project URL і anon-ключ у код.');return}
+var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+s.onload=start;document.head.appendChild(s);
+function el(tag,text,fn){var e=document.createElement(tag);if(text)e.textContent=text;if(fn)e.onclick=fn;
+ if(tag==='button'||tag==='input'||tag==='select')e.style.cssText='background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;margin:3px;font:inherit';return e}
+function start(){
+ var db=supabase.createClient(URL_,KEY),admin=false,on=true,box,body;
+ async function refresh(){
+  var u=(await db.auth.getUser()).data.user;admin=u?(await db.rpc('is_admin')).data===true:false;
+  var r=await db.rpc('ai_enabled');if(!r.error)on=r.data;
+  var b=document.getElementById('aiKB'),p=document.getElementById('aiAdm');if(!b)return;b.style.display=admin||window.M3D.local?'':'none';if(admin&&!window.M3D.auto){window.M3D.auto=1;window.M3D.start()}
+  if(admin&&!p){p=document.createElement('button');p.id='aiAdm';p.textContent='🛡️';p.title='Admin Panel';p.onclick=open;b.parentNode.insertBefore(p,b)}else if(!admin&&p)p.remove()}
+ var oldWiki,oldTalk;
+ window.M3D.wiki(function(o){oldWiki=o;return async function(text){await refresh();if(!on&&!admin)return null;
+  var topic=String(text).replace(/[?!.]+$/,'').replace(/^(що таке|що це|хто такий|хто така|розкажи про|what is|who is)\s+/i,'').trim();
+  var r=await db.rpc('search_knowledge',{q:topic}),k=r.data&&r.data[0];
+  return k?{a:k.summary+' (Джерело: '+k.url+', CC BY-SA)',title:k.title,lang:k.lang,topic:topic}:oldWiki(text)}});
+ window.M3D.talk(function(o){oldTalk=o;return function(t){return !on&&!admin?'🛠 ШІ тимчасово вимкнений: технічні роботи.':oldTalk(t)}});
+ function open(){
+  if(!box){box=el('div');box.style.cssText='position:fixed;inset:0;z-index:99999;background:var(--bg);overflow:auto;padding:12px';
+   var nav=el('div');body=el('div');
+   [['Dashboard',dash],['AI Access',access],['AI History',history],['Fix Bugs',bugs],['Updates',updates],['Maintenance',maintenance],['Users',users]].forEach(function(x){nav.append(el('button',x[0],function(){go(x[1])}))});
+   nav.append(el('button','Локальна пам’ять',function(){box.style.display='none';window.M3D.kb()}),el('button','Вийти',async function(){await db.auth.signOut();location.hash='';location.reload()}),el('button','✕',function(){box.style.display='none'}));
+   box.append(nav,body);document.body.append(box);box.addEventListener('keydown',function(e){e.stopPropagation()})}
+  box.style.display='block';go(admin?dash:login)}
+ function go(f){body.textContent='';(admin?f:login)().catch(function(e){body.append(el('p','Помилка: '+e.message))})}
+ function ok(r){if(r.error)throw r.error;return r}
+ async function login(){var m=el('input'),p=el('input');m.type='email';m.placeholder='Email';p.type='password';p.placeholder='Пароль';
+  body.append(m,p,el('button','Увійти',async function(){var r=await db.auth.signInWithPassword({email:m.value,password:p.value});await refresh();
+   if(admin)go(dash);else{if(!r.error)await db.auth.signOut();body.append(el('p','Вхід відхилено'))}}))}
+ async function count(t){return ok(await db.from(t).select('*',{count:'exact',head:true})).count}
+ async function dash(){var job=ok(await db.from('learning_jobs').select('*').order('id',{ascending:false}).limit(1)).data[0];
+  [['AI',on?'увімкнений':'вимкнений'],['Матеріалів у базі',await count('ai_knowledge')],['Записів історії',await count('ai_learning_history')],['Помилок у списку',await count('bug_reports')],
+   ['Останнє навчання',job?new Date(job.created_at).toLocaleString('uk')+' ('+job.status+')':'ще не запускалось']].forEach(function(x){body.append(el('p',x[0]+': '+x[1]))})}
+ async function access(){body.append(el('p','Зараз: '+(on?'увімкнений':'вимкнений')));
+  [['Увімкнути',0],['Вимкнути на 1 год',1],['На 24 год',24],['На 7 днів',168],['Безстроково',-1]].forEach(function(x){body.append(el('button',x[0],async function(){
+   var until=x[1]===0?null:x[1]<0?'9999-01-01':new Date(Date.now()+x[1]*36e5).toISOString();
+   ok(await db.from('ai_access_control').update({disabled_until:until}).eq('id',1));ok(await db.from('admin_logs').insert({action:'AI: '+x[0]}));await refresh();go(access)}))})}
+ async function history(){ok(await db.from('ai_learning_history').select('*').order('id',{ascending:false}).limit(50)).data.forEach(function(h){
+   body.append(el('p',new Date(h.created_at).toLocaleString('uk')+' | '+h.result+' | '+(h.title||h.error||'')+' '+(h.url||'')))})}
+ async function bugs(){var t=el('input'),d=el('input'),pr=el('select');t.placeholder='Помилка';d.placeholder='Опис';['low','medium','high'].forEach(function(v){pr.append(el('option',v))});
+  body.append(t,d,pr,el('button','Додати',async function(){if(!t.value)return;ok(await db.from('bug_reports').insert({title:t.value,description:d.value,priority:pr.value}));go(bugs)}));
+  ok(await db.from('bug_reports').select('*').order('id',{ascending:false})).data.forEach(function(b){var row=el('p',b.created_at.slice(0,10)+' ['+b.priority+'] '+b.title+': '+(b.description||'')+' '),sel=el('select');
+   ['New','In Progress','Fixed','Rejected'].forEach(function(v){sel.append(el('option',v))});sel.value=b.status;
+   sel.onchange=async function(){ok(await db.from('bug_reports').update({status:sel.value}).eq('id',b.id))};row.append(sel);body.append(row)})}
+ function field(ph,type){var i=el('input');i.placeholder=ph;if(type)i.type=type;return i}
+ async function updates(){var id=null,t=field('Назва'),d=field('Опис'),f=field('Нові функції через ;');
+  body.append(t,d,f,el('button','Зберегти',async function(){if(!t.value)return;
+   var row={title:t.value,description:d.value,features:f.value.split(';').map(function(x){return x.trim()}).filter(Boolean)};
+   ok(id?await db.from('site_updates').update(row).eq('id',id):await db.from('site_updates').insert(row));go(updates)}));
+  ok(await db.from('site_updates').select('*').order('id',{ascending:false})).data.forEach(function(u){
+   var p=el('p',u.created_at.slice(0,10)+' '+u.title+(u.published?' (опубліковано) ':' (чернетка) '));
+   p.append(el('button',u.published?'Сховати':'Опублікувати',async function(){ok(await db.from('site_updates').update({published:!u.published}).eq('id',u.id));go(updates)}),
+    el('button','Редагувати',function(){id=u.id;t.value=u.title;d.value=u.description||'';f.value=(u.features||[]).join('; ')}),
+    el('button','Видалити',async function(){if(!confirm('Видалити запис?'))return;ok(await db.from('site_updates').delete().eq('id',u.id));go(updates)}));body.append(p)})}
+ async function getM(){var r=await db.from('ai_settings').select('value').eq('key','maintenance').maybeSingle(),v=r.data&&r.data.value;
+  return v&&v.on&&(!v.until||new Date(v.until)>new Date())?v:null}
+ async function maintenance(){var m=await getM(),why=field('Причина'),until=field('','datetime-local');
+  async function set(on){ok(await db.from('ai_settings').upsert({key:'maintenance',value:{on:on,reason:why.value,until:until.value?new Date(until.value).toISOString():null}}));go(maintenance)}
+  body.append(el('p','Зараз: '+(m?'увімкнено. '+(m.reason||''):'вимкнено')),why,until,el('button','Увімкнути',function(){set(true)}),el('button','Вимкнути',function(){set(false)}))}
+ async function users(){ok(await db.from('profiles').select('*').order('created_at')).data.forEach(function(u){
+  body.append(el('p',u.id+' | '+u.role+' | '+u.status+' | з '+u.created_at.slice(0,10)+' | активність: '+(u.last_seen?new Date(u.last_seen).toLocaleString('uk'):'немає даних')))})}
+ var cover;
+ async function guard(){var m=await getM();
+  if(!m||admin||location.hash==='#admin'){if(cover){cover.remove();cover=null}return}
+  if(!cover){cover=el('div');cover.style.cssText='position:fixed;inset:0;z-index:99998;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px;white-space:pre-line';document.body.append(cover)}
+  cover.textContent='🛠 Технічні роботи\n'+(m.reason||'')+(m.until?'\nДо '+new Date(m.until).toLocaleString('uk'):'')}
+ async function news(){var list=(await db.from('site_updates').select('*').eq('published',true).order('id',{ascending:false})).data;
+  if(!list||!list.length)return;var pane=el('div');pane.style.cssText='display:none;position:fixed;left:8px;bottom:52px;z-index:9000;width:min(340px,92vw);max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-line';
+  list.forEach(function(u){pane.append(el('p',u.title+'\n'+(u.description||'')+(u.features||[]).map(function(x){return '\n• '+x}).join('')))});
+  var b=el('button','🆕 Оновлення',function(){pane.style.display=pane.style.display==='none'?'block':'none'});b.style.position='fixed';b.style.left='8px';b.style.bottom='8px';b.style.zIndex=9000;document.body.append(pane,b)}
+ refresh().then(function(){if(location.hash==='#admin')open();guard();news()});
+ setInterval(function(){refresh().then(guard)},60000);
+ window.addEventListener('hashchange',function(){if(location.hash==='#admin')open()});
+}
+})();
+</script>
+<script id="m3d-unlock">
+(function(){
+function note(t){var n=document.createElement('div');n.textContent=t;n.style.cssText='position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:100000;background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:10px 16px';document.body.appendChild(n);setTimeout(function(){n.remove()},3000)}
+function ask(){if(document.getElementById('m3dpw'))return;var w=document.createElement('div'),i=document.createElement('input'),ok=document.createElement('button'),no=document.createElement('button');
+ w.id='m3dpw';w.style.cssText='position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:100000;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;gap:6px;flex-wrap:wrap;width:min(320px,92vw)';
+ i.type='password';i.placeholder='Пароль адміністратора';i.style.cssText='flex:1 1 100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px';
+ ok.textContent='Увійти';ok.className='pri';no.textContent='Скасувати';
+ ok.onclick=function(){var v=i.value;w.remove();check(v)};no.onclick=function(){w.remove()};
+ i.onkeydown=function(e){e.stopPropagation();if(e.key==='Enter')ok.onclick()};w.append(i,ok,no);document.body.appendChild(w);i.focus()}
+async function check(pw){var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));
+ if(Array.from(new Uint8Array(d),function(x){return x.toString(16).padStart(2,'0')}).join('')!=='0400ab95ada2febade0aa3cd22bacd0f49c59767f6dec998051b101870f70267'){note('Неправильний пароль');return}
+ if(window.M3D)window.M3D.local=true;var k=document.getElementById('aiKB');if(k)k.style.display='';note('Вхід виконано: навчання почалося, відкрий 📚');if(window.M3D&&window.M3D.start)window.M3D.start()}
+ function grab(e){var i=document.getElementById('cmd'),m=i&&/^\s*(?:адмін|админ|admin|flvsy)(?:\s+(\S+))?\s*$/i.exec(i.value);if(!m)return;
+  e.preventDefault();e.stopImmediatePropagation();i.value='';if(m[1])check(m[1]);else ask()}
+ window.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='cmd')grab(e)},true);
+ window.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#bAI'))grab(e)},true)})();
 </script>
 </body>
 </html>
