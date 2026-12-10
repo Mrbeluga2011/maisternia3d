@@ -55,14 +55,18 @@ input[type=number]{font:inherit;padding:4px;border:1px solid var(--line);border-
 .chips button{font-size:12px;padding:3px 10px;border-radius:12px}
 #aiw.min{height:auto}#aiw.min>:not(.aih){display:none}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.muted{font-size:12px;color:var(--mut)}\n#runtimeNotice{position:fixed;z-index:100;left:12px;right:12px;top:12px;padding:12px 14px;border:1px solid #b85b5b;border-radius:6px;background:#351b1b;color:#fff;box-shadow:0 8px 28px #0009;display:none;white-space:pre-wrap}
+.muted{font-size:12px;color:var(--mut)}
+#runtimeNotice{position:fixed;z-index:100;left:12px;right:12px;top:12px;padding:12px 14px;border:1px solid #b85b5b;border-radius:6px;background:#351b1b;color:#fff;box-shadow:0 8px 28px #0009;display:none;white-space:pre-wrap}
+#startupLoad{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 42%,#202630 0%,#0b0c0e 62%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;transition:opacity .45s ease,visibility .45s ease}#startupLoad.done{opacity:0;visibility:hidden;pointer-events:none}.loadLogo{font-size:26px;font-weight:750;letter-spacing:.04em}.loadSub{font-size:12px;color:var(--mut)}.loadTrack{width:min(260px,70vw);height:4px;background:#30343b;border-radius:9px;overflow:hidden;margin-top:8px}.loadTrack i{display:block;width:35%;height:100%;background:var(--accent);border-radius:9px;animation:loadMove 1.15s ease-in-out infinite alternate}.loadDot{width:34px;height:34px;border:3px solid #333a43;border-top-color:var(--accent);border-radius:50%;animation:loadSpin .8s linear infinite}@keyframes loadSpin{to{transform:rotate(360deg)}}@keyframes loadMove{from{transform:translateX(-20%)}to{transform:translateX(210%)}}
 @media (max-width:800px){.app{grid-template-columns:52px 1fr;grid-template-rows:55% 45%}aside{grid-column:1/3;border-left:0;border-top:1px solid var(--line)}#aiw{left:8px;right:8px;width:auto;bottom:8px;height:40%}}
 .pcol{display:flex;flex-direction:column;gap:4px;width:90px}.pcol input[type=color]{height:26px}.pcol input[type=range]{width:100%}
 #paw{position:fixed;left:72px;bottom:14px;width:420px;max-width:calc(100% - 16px);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 30px #000a}#paw[hidden]{display:none}
 #pcw{position:relative;margin:6px;min-height:60px}#pcw canvas:first-child{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:3px}#pcu{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #bSave:disabled{opacity:.65;cursor:wait}#bSave[aria-busy="true"]{pointer-events:none}#aiSet[hidden]{display:none!important}#aiSet:not([hidden]){display:flex!important}</style>
 </head>
-<body>\n<div id="runtimeNotice" role="alert"></div>
+<body>
+<div id="startupLoad" aria-live="polite"><div class="loadLogo">✦ Майстерня 3D</div><div class="loadDot"></div><div class="loadSub" id="loadStatus">Завантаження редактора…</div><div class="loadTrack"><i></i></div></div>
+<div id="runtimeNotice" role="alert"></div>
 <div class="tb"><b data-i="hello"></b><input type="text" id="pname" aria-label="Project">
  <button type="button" id="bSave" data-i="save"></button><select id="expF" aria-label="Export"><option value="glb">GLB (glTF)</option><option value="obj">OBJ</option><option value="stl">STL</option><option value="ply">PLY</option><option value="json">JSON</option><option value="png">PNG</option></select><button id="bExp" data-i="exp"></button></div>
 <nav class="tabs"><button class="on" data-tab="model" data-i="tabModel"></button><button data-tab="tex" data-i="tabTex"></button><button data-tab="ai" data-i="tabAI"></button></nav>
@@ -101,8 +105,10 @@ input[type=number]{font:inherit;padding:4px;border:1px solid var(--line);border-
 </div>
 <div id="aiSet" hidden style="position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center"><div class="card" style="background:var(--panel);padding:18px;border-radius:8px;border:1px solid var(--line)">
 <h2>Режим ШІ</h2>
-<select id="aiModeSelect" aria-label="AI mode"><option value="local">Вбудований ШІ — без інтернету</option><option value="internet">Інтернет-ШІ — без API-ключа</option></select>
-<div class="muted" style="line-height:1.5">Інтернет-режим дає відповіді на загальні запитання та шукає довідкову інформацію через Google/публічні пошукові джерела. Для пошуку відео додаються результати YouTube. Пошук може бути обмежений браузером або сервісом. Не надсилай приватні дані.</div>
+<select id="aiModeSelect" aria-label="AI mode"><option value="local">Вбудований помічник — без API</option><option value="internet">Потужний інтернет-ШІ</option></select>
+<label for="aiKey" class="muted" style="display:block;margin-top:12px">API-ключ (необов'язково, зберігається лише в цій вкладці)</label><input id="aiKey" type="password" autocomplete="off" placeholder="Встав API-ключ Pollinations" style="width:100%;margin:5px 0 8px;padding:8px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:4px">
+<label for="aiModel" class="muted">Модель</label><select id="aiModel" style="width:100%;margin:5px 0 8px"><option value="openai/gpt-4o-mini">GPT-4o mini — швидка</option><option value="google/gemini-2.5-flash-lite">Gemini Flash Lite</option><option value="openai/gpt-oss-20b">GPT OSS 20B</option></select>
+<div class="muted" style="line-height:1.5">Для потужних відповідей потрібен API-ключ. Без нього працюють команди 3D-редактора та вбудовані підказки. Пошук Google/YouTube може бути обмежений браузером. Не надсилай приватні дані.</div>
 <div class="row"><button class="pri" id="aiSave">Зберегти</button><button id="aiCancel">✕</button></div></div></div>
 <div id="paw" hidden><div class="aih" style="cursor:default"><span data-i="p2d"></span><span class="hb"><button id="paUV">UV</button><button id="paX" aria-label="Close">✕</button></span></div><div id="pcw"><canvas id="pcu" width="768" height="512"></canvas></div></div>
 <div id="aiw"><div class="aih" id="aih"><span data-i="aiTitle"></span><span class="hb"><button id="aiCfg" aria-label="Режим ШІ">⚙</button><button id="aiClr" aria-label="Clear">🗑</button><button id="aiMin" aria-label="Minimize">—</button><button id="aiX" aria-label="Close">✕</button></span></div>
@@ -306,21 +312,22 @@ function run(text){var s=text.toLowerCase().trim();if(!s)return'';var w=s.split(
 var DB=null,UID=null,WHO='';
 /* У режимі інтернету ключ не потрібен: використовується публічний сервіс.
    Якщо сервіс недоступний, користувач може повернутися до локального режиму. */
-var AIC={mode:(LS.get('m3d.aimode')==='local'?'local':'internet')};
+var AIC={mode:(LS.get('m3d.aimode')==='local'?'local':'internet'),key:(function(){try{return sessionStorage.getItem('m3d.ai.key')||''}catch(e){return''}})(),model:(function(){try{return sessionStorage.getItem('m3d.ai.model')||'openai/gpt-4o-mini'}catch(e){return'openai/gpt-4o-mini'}})()};
 LS.del('m3d.aikey');LS.del('m3d.aiurl');LS.del('m3d.aimodel');
 async function SAMPLE(msgs){
+ var key=AIC.key||'';if(!key)throw new Error('Потрібен API-ключ для інтернет-ШІ');
  var ctl=typeof AbortController!=='undefined'?new AbortController():null;
- var timer=ctl?setTimeout(function(){ctl.abort()},45000):null;
+ var timer=ctl?setTimeout(function(){ctl.abort()},60000):null;
  try{
-  var r=await fetch('https://text.pollinations.ai/openai',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({model:'openai',messages:msgs,temperature:.35,stream:false}),signal:ctl?ctl.signal:undefined});
-  if(!r.ok)throw new Error('AI service HTTP '+r.status);
-  var j=await r.json();
-  var content=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  var model=AIC.model||'openai/gpt-4o-mini';
+  var r=await fetch('https://gen.pollinations.ai/v1/chat/completions',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:msgs,temperature:.35,max_tokens:1400,stream:false}),signal:ctl?ctl.signal:undefined});
+  if(!r.ok){var detail='';try{detail=(await r.text()).slice(0,350)}catch(e){}throw new Error('AI HTTP '+r.status+(detail?': '+detail:''));}
+  var j=await r.json(),content=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
   if(Array.isArray(content))content=content.map(function(x){return x.text||''}).join('');
   if(!content&&typeof j==='string')content=j;
-  if(!content)throw new Error('AI service returned an empty response');
+  if(!content)throw new Error('AI повернув порожню відповідь');
   return{text:String(content)};
- }catch(e){if(e&&e.name==='AbortError')throw new Error('AI request timed out');throw e}
+ }catch(e){if(e&&e.name==='AbortError')throw new Error('Час очікування AI вичерпано');throw e}
  finally{if(timer)clearTimeout(timer)}
 }
 // Public search reader: Google results first, DuckDuckGo/Wikipedia as fallbacks.
@@ -424,8 +431,21 @@ function texOps(s,w){var cn=pick(w,COL),col=cn!==null?hx(cn):null;
  if(/смуг|полос|stripe/.test(s))return[{t:'fill',c:'#f4f4f4'},{t:'stripes',c:col||'#d64545',w:48}];
  if(col)return[{t:'fill',c:col},{t:'noise',n:2000,s:2,c:'#000000',a:.06}];
  return null}
+function localKnowledge(text){
+ var s=String(text||'').toLowerCase();
+ var answers=[
+  [/\b(blender|блендер)\b/,['Blender — безкоштовна програма з відкритим кодом для створення 3D-графіки. У ній можна моделювати предмети й персонажів, робити матеріали та текстури, налаштовувати освітлення, анімувати сцени й рендерити зображення або відео. Для початку: натисни Shift+A, щоб додати об’єкт; Tab перемикає режим Object/Edit; G — рух, R — обертання, S — масштаб. Офіційний сайт: https://www.blender.org/','Blender is a free, open-source 3D creation suite. It supports modeling, sculpting, materials, texturing, lighting, animation and rendering. Useful starter shortcuts: Shift+A adds objects, Tab switches Object/Edit mode, G moves, R rotates and S scales. Official site: https://www.blender.org/','Blender — бесплатная программа с открытым исходным кодом для 3D-моделирования, скульптинга, материалов, текстур, освещения, анимации и рендера. Основные клавиши: Shift+A — добавить объект, Tab — режим Object/Edit, G — перемещение, R — вращение, S — масштаб. Сайт: https://www.blender.org/']],
+  [/\b(roblox studio|роблокс студио|роблокс студія)\b/,['Roblox Studio — безкоштовне середовище для створення ігор у Roblox. У ньому будують рівні, налаштовують об’єкти, пишуть скрипти мовою Luau, створюють інтерфейси та тестують гру. Офіційний посібник: https://create.roblox.com/docs','Roblox Studio is the free development environment for making Roblox experiences. It includes building tools, Luau scripting, UI design, testing and publishing. Docs: https://create.roblox.com/docs','Roblox Studio — бесплатная среда для создания игр Roblox: строительство, скрипты на Luau, интерфейсы, тестирование и публикация. Документация: https://create.roblox.com/docs']],
+  [/\b(html|хтмл)\b/,['HTML — мова розмітки, яка задає структуру вебсторінки: заголовки, текст, кнопки, зображення, форми та посилання. CSS відповідає за вигляд, а JavaScript — за інтерактивність.','HTML is the markup language that defines a web page structure. CSS controls appearance, while JavaScript adds behavior.','HTML — язык разметки, который задаёт структуру сайта. CSS отвечает за оформление, JavaScript — за интерактивность.']],
+  [/\b(javascript|js|джаваскрипт)\b/,['JavaScript — мова програмування, яка додає сайтам поведінку: обробляє натискання, змінює сторінку, працює з даними та спілкується із серверами. У браузері вона запускається без окремої установки.','JavaScript is a programming language used to make web pages interactive, process data and communicate with servers.','JavaScript — язык программирования для интерактивности сайтов, обработки данных и работы с серверами.']],
+  [/\b(штучний інтелект|искусственный интеллект|artificial intelligence|\bai\b|\bші\b)\b/,['Штучний інтелект (ШІ) — системи, які виконують завдання, що зазвичай потребують людських здібностей: розуміння мови, пошук закономірностей, розпізнавання зображень і генерація тексту. Сучасні чат-боти часто використовують великі мовні моделі.','Artificial intelligence is a field focused on systems that perform tasks associated with human abilities, such as understanding language, recognizing patterns and generating content.','Искусственный интеллект — системы, выполняющие задачи вроде понимания языка, распознавания образов и генерации текста.']]
+ ];
+ for(var i=0;i<answers.length;i++)if(answers[i][0].test(s))return answers[i][1][LI[lang]||0];
+ return null;
+}
 async function localAI(text,md){var s=text.toLowerCase(),w=s.split(/[\s,.!?]+/).filter(Boolean),L=LI[lang],P={};
  function out(say){P.say=say;return{text:JSON.stringify(P)}}
+ var knowledge=localKnowledge(text);if(knowledge&&md==='model')return out(knowledge);
  if(/(вмієш|вмієте|можеш|умеешь|можешь|what can you|help|допом|помощ|список)/.test(s))return out(TXT.help[L]);
  if(md==='edit')return out(/видав|выдав|extrud/.test(s)?TXT.ext[L]:TXT.gen[L]);
  if(md==='tex'){var o=texOps(s,w);if(!sel)return out(t('first'));if(!o)return out(TXT.help[L]);P.paint=o;return out(t('ok'))}
@@ -459,14 +479,20 @@ async function ai(text,fm){
   var m=hist.slice(-10);while(m.length&&m[0].role!=='user')m.shift();
   m=m.map(function(x,i){return i===0?{role:'user',content:sys+'\n\n'+(searchContext?'WEB SEARCH MATERIAL (may be incomplete; cite URLs when useful):\n'+searchContext+'\n\n':'')+'User request: '+x.content}:x});
   var r,usedFallback=false;
-  if(AIC.mode==='internet'){
+  if(AIC.mode==='internet'&&AIC.key){
    try{r=await SAMPLE(m)}catch(netErr){
     usedFallback=true;
     if(md==='model'&&!needsWebSearch(text,md)){r=await localAI(text,md)}
-    else if(searchContext){r={text:JSON.stringify({say:'Не вдалося отримати відповідь від AI-сервісу. Ось що знайшов у пошуку:\n'+searchContext.slice(0,5000)+'\n'+searchLinks})}}
+    else if(searchContext){var k=localKnowledge(text);r={text:JSON.stringify({say:(k?k+'\n\n':'')+'Не вдалося підключитися до інтернет-ШІ. Ось матеріал пошуку, який вдалося отримати:\n'+searchContext.slice(0,2200)+'\n'+searchLinks})}}
     else{r=await localAI(text,md)}
    }
-  }else{r=await localAI(text,md)}
+  }else{
+   r=await localAI(text,md);
+   if(AIC.mode==='internet'&&!AIC.key&&needsWebSearch(text,md)){
+    var k=localKnowledge(text);
+    if(k||searchContext)r={text:JSON.stringify({say:(k?k+'\n\n':'')+(searchContext?'Знайдені матеріали:\n'+searchContext.slice(0,1800)+'\n'+searchLinks:'Для потужних відповідей додай API-ключ у налаштуваннях ШІ.')})};
+   }
+  }
   var raw=String(r.text||''),P=null,cleaned=raw.replace(/```(?:json)?/gi,'').trim(),start=cleaned.indexOf('{');
   if(start>=0){var depth=0,inString=false,escaped=false,end=-1;
    for(var q=start;q<cleaned.length;q++){var ch=cleaned[q];if(inString){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch==='"')inString=false}else if(ch==='"')inString=true;else if(ch==='{')depth++;else if(ch==='}'&&--depth===0){end=q+1;break}}
@@ -477,7 +503,7 @@ async function ai(text,fm){
    if(md!=='edit'&&(Array.isArray(P.add)||Array.isArray(P.mod)||P.clear||Array.isArray(P.paint)))build(P);
    say=String(P.say||t('ok'));
   }else{say=raw.trim()||t('ok')}
-  w.textContent=(usedFallback?'AI-сервіс не відповів. ':'')+say;
+  w.textContent=(usedFallback?'Інтернет-ШІ тимчасово недоступний. ':'')+say;
   hist.push({role:'assistant',content:say});
  }catch(e){
   console.error('AI request failed:',e);
@@ -646,13 +672,14 @@ function ui(){var sg=lang+'|'+(sel?objs.indexOf(sel):-1)+'|'+objs.map(function(o
  h.addEventListener('pointerup',function(){o=null})})();
 
 (function(){
- var M=document.getElementById('aiModeSelect');
- function fill(){M.value=AIC.mode}
+ var M=document.getElementById('aiModeSelect'),K=document.getElementById('aiKey'),MD=document.getElementById('aiModel');
+ function fill(){M.value=AIC.mode;K.value=AIC.key||'';MD.value=AIC.model||'openai/gpt-4o-mini'}
  document.getElementById('aiSave').onclick=function(){
-  AIC.mode=M.value==='internet'?'internet':'local';
+  AIC.mode=M.value==='internet'?'internet':'local';AIC.key=K.value.trim();AIC.model=MD.value;
+  try{if(AIC.key)sessionStorage.setItem('m3d.ai.key',AIC.key);else sessionStorage.removeItem('m3d.ai.key');sessionStorage.setItem('m3d.ai.model',AIC.model)}catch(e){}
   LS.set('m3d.aimode',AIC.mode);
   aiSet.hidden=true;
-  bub('a',AIC.mode==='internet'?'Увімкнено інтернет-ШІ та пошук.':'Увімкнено локальний режим без пошуку.');
+  bub('a',AIC.mode==='internet'?(AIC.key?'Потужний інтернет-ШІ підключено.':'API-ключ не додано: працюватимуть вбудовані відповіді та доступний пошук.'):'Увімкнено вбудований режим без API.');
  };
  document.getElementById('aiCancel').onclick=function(){fill();aiSet.hidden=true};
   document.getElementById('aiCancel').addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();aiSet.hidden=true});
@@ -663,7 +690,7 @@ function ui(){var sg=lang+'|'+(sel?objs.indexOf(sel):-1)+'|'+objs.map(function(o
 /* ---------- старт ---------- */
 pname.value=LS.get('m3d.autoName')||t('newName');cur.name=pname.value;var autoScene=LS.get('m3d.auto');if(autoScene){try{deser(autoScene)}catch(e){autoScene=null}}modeUI();applyLang();bub('a',t('aiIdle'));
 if(!autoScene){add('cube',0x2f6fd6,{x:-2,z:0,y:0});add('sphere',0xd64545,{x:1.2,z:0,y:0});select(null)}
-(function loop(){requestAnimationFrame(loop);fly();gizUpd();ui();if(helper&&sel)helper.update();renderer.render(scene,cam)})();
+var startupAt=Date.now(),startupHidden=false;(function loop(){requestAnimationFrame(loop);fly();gizUpd();ui();if(helper&&sel)helper.update();renderer.render(scene,cam);if(!startupHidden&&Date.now()-startupAt>850){startupHidden=true;var splash=document.getElementById('startupLoad');if(splash){var st=document.getElementById('loadStatus');if(st)st.textContent='Готово';splash.classList.add('done');setTimeout(function(){splash.remove()},550)}}})();
 })();
 </script>
 </body>
