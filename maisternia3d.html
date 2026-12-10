@@ -211,6 +211,12 @@ body.playMode .tabs,body.playMode .ribbon,body.playMode .tools,body.playMode #si
 #adm .card{width:min(1180px,96vw)!important;max-height:94vh;overflow:auto}#adm #admList{max-height:34vh!important}
 #admPl{margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:36vh}.plS{padding:8px 10px;background:var(--bar);position:sticky;top:0}.plT{width:100%;border-collapse:collapse;font-size:12px}.plT th,.plT td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.plT th{color:var(--mut)}.plT tr.on td:nth-child(2){color:var(--ok)}
 #ytw{position:fixed;right:16px;bottom:16px;width:520px;max-width:calc(100% - 16px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px #000a}#ytw[hidden]{display:none}#ytH{cursor:move;touch-action:none}#ytb{padding:6px}#ytb .yr{display:flex;gap:6px;margin-bottom:6px}#ytb input{flex:1;min-width:0}#ytF iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:6px;background:#000}#ytw.min #ytb{display:none}
+
+/* AI temporarily hidden */
+#home #genhint,.tabs [data-tab="ai"],.pane[data-pane="ai"],
+#side .stabs [data-st="ai"],#side .sp[data-sp="ai"],#sideRail #rAi{display:none!important}
+
+.editSideTitle{display:flex;align-items:center;gap:8px}.editSideIcon{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:7px;background:var(--soft);color:var(--accent);font-size:17px;font-weight:700}
 </style>
 </head>
 <body>
@@ -252,7 +258,7 @@ body.playMode .tabs,body.playMode .ribbon,body.playMode .tools,body.playMode #si
   <button id="bAdm" class="ghost" aria-label="Admin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></button><select id="langE" class="langSel" aria-label="Language"><option value="uk">UK</option><option value="en">EN</option><option value="ru">RU</option></select>
   <button id="showSide" title=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M15 4v16"/></svg></button>
  </header>
- <nav class="tabs"><button class="on" data-tab="model" data-i="tabModel"></button><button data-tab="tex" data-i="tabTex"></button><button data-tab="ai" type="button">✦ ШІ</button><button data-tab="union" type="button">◈ Union</button><button id="bAdmC" type="button" hidden>Адмін</button><span class="sp1"></span><button id="bRib" class="ghost" aria-label="Collapse" title="Згорнути / Collapse"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></nav>
+ <nav class="tabs"><button class="on" data-tab="model" data-i="tabModel"></button><button data-tab="tex" data-i="tabTex"></button><button data-tab="ai" type="button">✦ ШІ</button><button data-tab="union" type="button">◈ Union</button><button data-tab="round" type="button">◒ Заокруглення</button><button id="bAdmC" type="button" hidden>Адмін</button><span class="sp1"></span><button id="bRib" class="ghost" aria-label="Collapse" title="Згорнути / Collapse"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></nav>
  <div class="ribbon" id="ribbon">
   <div class="pane" data-pane="model">
    <div class="grp oo"><div class="bs"><button class="big" data-add="cube"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></svg></i><span data-i="cube"></span></button><button class="big" data-add="sphere"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.2"/><path d="M12 3.5c-3 3-3 14 0 17"/></svg></i><span data-i="sphere"></span></button><button class="big" data-add="cylinder"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/></svg></i><span data-i="cyl"></span></button><button class="big" data-add="cone"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L4.8 17.5c0 1.7 3.2 3.3 7.2 3.3s7.2-1.6 7.2-3.3z"/><path d="M4.8 17.5c0 1.7 3.2 3.3 7.2 3.3"/></svg></i><span data-i="cone"></span></button><button class="big" data-add="torus"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="5.8"/><path d="M7.5 12.3c1.2 1.4 2.8 2 4.5 2s3.3-.6 4.5-2"/></svg></i><span data-i="torus"></span></button><button class="big" data-add="pyramid"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 15-9 3-9-3z"/><path d="M12 3v18"/></svg></i><span data-i="pyr"></span></button><button class="big" data-add="wedge"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16L4 7z"/><path d="M4 7v11"/></svg></i><span data-i="wedge"></span></button></div><h2 data-i="tShapes"></h2></div>
@@ -267,7 +273,29 @@ body.playMode .tabs,body.playMode .ribbon,body.playMode .tools,body.playMode #si
    <div class="grp" style="min-width:280px"><div class="bs"><input type="text" id="texP" data-ph="texPh" autocomplete="off"><button class="pri" id="bTex" data-i="texGen"></button></div><div class="muted" id="texSt"></div></div>
   </div>
   <div class="pane" data-pane="union" hidden><div class="grp"><h2>Union — об’єднання деталей</h2><p class="muted">Вибери дві деталі. Union об’єднає їх в одну форму; Subtract виріже другу з першої; Intersect залишить спільну частину.</p><div class="bs" style="gap:8px;flex-wrap:wrap"><label>Деталь A <select id="unionA"></select></label><label>Деталь B <select id="unionB"></select></label></div><div class="bs" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button id="bUnion" class="pri">◈ Union</button><button id="bSubtract">− Subtract</button><button id="bIntersect">∩ Intersect</button><button id="bNegate">Negate B</button><button id="bSeparate">Separate</button></div><p class="muted" id="unionInfo">Вибери дві деталі. Результат буде новою редагованою сіткою.</p></div></div>
-   <div class="pane" data-pane="ai" hidden><div class="grp"><div class="bs"><button class="big" id="bOpenAI"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></i><span data-i="openAI"></span></button></div><h2 data-i="aiTitle"></h2></div></div>
+   <div class="pane" data-pane="round" hidden>
+   <div class="grp" style="min-width:260px;max-width:620px">
+    <h2>Заокруглення форми</h2>
+    <p class="muted">Пом’якшуй гострі кути, ребра або всю форму вибраної деталі. Результат можна скасувати через Ctrl+Z.</p>
+    <div class="bs" style="gap:8px;flex-wrap:wrap">
+     <label style="display:grid;gap:5px;min-width:150px;flex:1">Тип заокруглення
+      <select id="roundType"><option value="corners">Кути — пом’якшити вершини</option><option value="edges">Ребра — легке згладжування</option><option value="all">Уся форма — сильніше згладжування</option></select>
+     </label>
+     <label style="display:grid;gap:5px;min-width:120px;flex:1">Радіус / сила <b id="roundAmtLabel">25%</b>
+      <input id="roundAmt" type="range" min="5" max="60" value="25">
+     </label>
+     <label style="display:grid;gap:5px;min-width:110px;flex:1">Кількість кроків
+      <select id="roundSteps"><option value="1">1 — просте</option><option value="2" selected>2 — плавне</option><option value="3">3 — м’яке</option><option value="4">4 — дуже м’яке</option><option value="5">5 — максимальне</option></select>
+     </label>
+    </div>
+    <div class="bs" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+     <button class="pri" id="bApplyRound">◒ Застосувати заокруглення</button>
+     <button id="bResetRound">Скинути до початкової форми</button>
+    </div>
+    <p class="muted" id="roundInfo">Вибери деталь у сцені, налаштуй тип і силу, потім натисни «Застосувати».</p>
+   </div>
+  </div>
+  <div class="pane" data-pane="ai" hidden><div class="grp"><div class="bs"><button class="big" id="bOpenAI"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></i><span data-i="openAI"></span></button></div><h2 data-i="aiTitle"></h2></div></div>
  </div>
  <div class="app" id="app">
   <div class="tools"><button id="bTools" class="ghost toolsT" type="button" aria-label="Collapse"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="big" data-tool="sel"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 8-5.5 1.3L15.5 19l-2.6 1-2.6-6.4L6 17.5z"/></svg></i><span data-i="t_sel"></span></button><button class="big on" data-tool="mov"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></i><span data-i="t_mov"></span></button><button class="big" data-tool="rot"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 10-2.4 6"/><path d="M20 4v7h-7"/></svg></i><span data-i="t_rot"></span></button><button class="big" data-tool="scl"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></i><span data-i="t_scl"></span></button></div>
@@ -283,7 +311,7 @@ body.playMode .tabs,body.playMode .ribbon,body.playMode .tools,body.playMode #si
      <button data-c="перемісти вгору" data-i="u"></button><button data-c="перемісти назад" data-i="b"></button><button data-c="перемісти вниз" data-i="d"></button>
      <button data-c="збільш" data-i="big"></button><button data-c="зменш" data-i="small"></button><button data-c="поверни" data-i="rot"></button>
      <button data-c="копія" data-i="copy"></button><button class="dng" data-c="видали" data-i="del"></button><button data-c="очисти все" data-i="clear"></button></div></section>
-    <section class="ee" id="secEdit"><h2 data-i="sel"></h2><div class="g3">
+    <section class="ee" id="secEdit"><h2 class="editSideTitle"><span class="editSideIcon" aria-hidden="true">✎</span> Edit</h2><div class="g3">
      <button data-e="x-">X −</button><button data-e="y-">Y −</button><button data-e="z-">Z −</button>
      <button data-e="x+">X +</button><button data-e="y+">Y +</button><button data-e="z+">Z +</button>
      <button data-e="s+" data-i="big"></button><button data-e="s-" data-i="small"></button><button data-e="ex" data-i="extr"></button>
@@ -354,7 +382,7 @@ cube:"Куб|Cube|Куб",sphere:"Сфера|Sphere|Сфера",cyl:"Цилін�
 cmd:"Команда або запит до ШІ|Command or AI request|Команда или запрос к ИИ",ph:"Запитай ШІ про що завгодно|Ask the AI anything|Спроси ИИ о чём угодно",
 ai:"Надіслати|Send|Отправить",busy:"ШІ моделює…|AI is modeling…|ИИ моделирует…",fail:"ШІ недоступний або не відповів|AI is unavailable or did not answer|ИИ недоступен или не ответил",
 elem:"Елемент|Element|Элемент",vert:"Вершини|Vertices|Вершины",edge:"Ребра|Edges|Рёбра",face:"Грані|Faces|Грани",extr:"Видавити|Extrude|Выдавить",undo:"Скасувати|Undo|Отменить",done:"Готово|Done|Готово",
-h1:"ПКМ — обертати камеру, СКМ — пан, WASD/Q/E — літати (Shift — швидше), коліщатко — зум. F — фокус, Ctrl+D — копія. Подвійний клік по фігурі — редагувати. Рух/Обертання/Розмір — кольорові стрілки й кільця як у Roblox Studio (Alt — без кроку).|RMB orbit, MMB pan, WASD/Q/E fly (Shift faster), wheel zoom. F focus, Ctrl+D copy. Double-click a shape to edit. Move/Rotate/Scale show colored handles like Roblox Studio (Alt = no snap).|ПКМ — вращать камеру, СКМ — пан, WASD/Q/E — летать (Shift — быстрее), колесо — зум. F — фокус, Ctrl+D — копия. Двойной клик по фигуре — редактировать. Движ./Вращ./Размер — цветные стрелки и кольца как в Roblox Studio (Alt — без шага).",
+h1:"ПКМ — обертати камеру, СКМ — пан, WASD/Q/E — літати (Shift — швидше), коліщатко — зум. F — фокус, Ctrl+D — копія. Подвійний клік по фігурі — редагувати. Рух/Обертання/Розмір — 6 напрямків по X/Y/Z, як у Roblox Studio (Alt — без кроку). Ctrl+Z — скасувати, Ctrl+Y — повторити.|RMB orbit, MMB pan, WASD/Q/E fly (Shift faster), wheel zoom. F focus, Ctrl+D copy. Double-click a shape to edit. Move/Rotate/Scale show colored handles like Roblox Studio (Alt = no snap).|ПКМ — вращать камеру, СКМ — пан, WASD/Q/E — летать (Shift — быстрее), колесо — зум. F — фокус, Ctrl+D — копия. Двойной клик по фигуре — редактировать. Движ./Вращ./Размер — цветные стрелки и кольца как в Roblox Studio (Alt — без шага).",
 h2:"Клік — вибрати (Shift — додати). Тягни вибране — рухати. 1/2/3 — вершини/ребра/грані. Tab — вийти.|Click to select (Shift adds). Drag the selection to move. 1/2/3 — vertices/edges/faces. Tab exits.|Клик — выбрать (Shift — добавить). Тяни выбранное — двигать. 1/2/3 — вершины/рёбра/грани. Tab — выход.",
 okAdd:"Додано|Added|Добавлено",okDel:"Видалено|Deleted|Удалено",okClr:"Сцену очищено|Scene cleared|Сцена очищена",first:"Спершу додай або вибери фігуру|Add or select a shape first|Сначала добавь или выбери фигуру",
 ok:"Готово|Done|Готово",dir:"Вкажи напрям: вправо, вліво, вгору, вниз, вперед, назад|Say a direction: right, left, up, down, forward, back|Укажи направление: вправо, влево, вверх, вниз, вперёд, назад",
@@ -1164,15 +1192,16 @@ document.addEventListener('keydown',function(e){var ae=document.activeElement;if
 /* ---------- стрілки руху як у Roblox Studio ---------- */
 var gz=new THREE.Group(),gzH=[],gzDrag=null,gzSig='';scene.add(gz);gz.visible=false;
 function buildGiz(){while(gz.children.length)gz.remove(gz.children[0]);gzH=[];var on=gzSig!=='';gz.visible=on;if(!on)return;
- [[0xff3b3b,[1,0,0]],[0x3bdc5a,[0,1,0]],[0x3b8bff,[0,0,1]]].forEach(function(a,ai){var mt=new THREE.MeshBasicMaterial({color:a[0],depthTest:false,transparent:true}),g=new THREE.Group(),d=new V3().fromArray(a[1]);
-  if(tool==='rot'){g.add(new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,64),mt));g.quaternion.setFromUnitVectors(new V3(0,0,1),d)}
-  else{var sh=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1,8),mt);sh.position.y=.5;g.add(sh);
-   var hd=tool==='mov'?new THREE.Mesh(new THREE.ConeGeometry(.13,.32,14),mt):new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),mt);hd.position.y=1.12;g.add(hd);g.quaternion.setFromUnitVectors(new V3(0,1,0),d)}
-  g.traverse(function(o){if(o.isMesh){o.renderOrder=20;o.userData.ax=ai;gzH.push(o)}});gz.add(g)})}
+ [[0xff3b3b,[1,0,0]],[0x3bdc5a,[0,1,0]],[0x3b8bff,[0,0,1]]].forEach(function(a,ai){
+  var d0=new V3().fromArray(a[1]);
+  if(tool==='rot'){var mt=new THREE.MeshBasicMaterial({color:a[0],depthTest:false,transparent:true}),g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,64),mt));g.quaternion.setFromUnitVectors(new V3(0,0,1),d0);g.traverse(function(o){if(o.isMesh){o.renderOrder=20;o.userData.ax=ai;o.userData.sign=1;gzH.push(o)}});gz.add(g)}
+  else{[-1,1].forEach(function(sign){var mt=new THREE.MeshBasicMaterial({color:a[0],depthTest:false,transparent:true}),g=new THREE.Group(),d=d0.clone().multiplyScalar(sign);var sh=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1,8),mt);sh.position.y=.5;g.add(sh);var hd=tool==='mov'?new THREE.Mesh(new THREE.ConeGeometry(.13,.32,14),mt):new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),mt);hd.position.y=1.12;g.add(hd);g.quaternion.setFromUnitVectors(new V3(0,1,0),d);g.traverse(function(o){if(o.isMesh){o.renderOrder=20;o.userData.ax=ai;o.userData.sign=sign;gzH.push(o)}});gz.add(g)})}
+ });
+}
 function gizUpd(){var sg=sel&&!em.on&&!pm.on&&tool!=='sel'?tool+objs.indexOf(sel):'';if(sg!==gzSig){gzSig=sg;buildGiz()}
  if(gz.visible&&sel){gz.position.copy(sel.position);gz.scale.setScalar(cam.position.distanceTo(sel.position)*.16)}}
 function axT(e,P,d){setRay(e);var r=ray.ray,w=P.clone().sub(r.origin),b=d.dot(r.direction),den=1-b*b;if(den<1e-4)return null;return(b*r.direction.dot(w)-d.dot(w))/den}
-function gzStart(e){setRay(e);var gh=ray.intersectObjects(gzH)[0];if(!gh)return false;var ax=gh.object.userData.ax,d=[new V3(1,0,0),new V3(0,1,0),new V3(0,0,1)][ax],P=sel.position.clone(),u=new V3().crossVectors(d,Math.abs(d.y)<.9?new V3(0,1,0):new V3(1,0,0)).normalize();
+function gzStart(e){setRay(e);var gh=ray.intersectObjects(gzH)[0];if(!gh)return false;var ax=gh.object.userData.ax,sign=gh.object.userData.sign||1,d=[new V3(1,0,0),new V3(0,1,0),new V3(0,0,1)][ax].multiplyScalar(sign),P=sel.position.clone(),u=new V3().crossVectors(d,Math.abs(d.y)<.9?new V3(0,1,0):new V3(1,0,0)).normalize();
  gzDrag={ax:ax,d:d,p0:P,u:u,v2:new V3().crossVectors(d,u),q0:sel.quaternion.clone(),s0:sel.scale.clone(),a0:0,t0:0};
  if(tool==='rot'){plane.setFromNormalAndCoplanarPoint(d,P);if(!ray.ray.intersectPlane(plane,tmp))return false;var v=tmp.clone().sub(P);gzDrag.a0=Math.atan2(v.dot(gzDrag.v2),v.dot(u))}
  else{var t0=axT(e,P,d);if(t0===null)return false;gzDrag.t0=t0}return true}
@@ -1183,7 +1212,10 @@ function gzMove(e){var g=gzDrag;if(!g||!sel)return;
  else{var f=1+dl/(1.1*gz.scale.x),c=[g.s0.x,g.s0.y,g.s0.z][g.ax];sel.scale.setComponent(g.ax,Math.max(.1,c*f))}}
 
 /* ---------- миша ---------- */
-var ray=new THREE.Raycaster(),mode=null,last=[0,0],moved=0,plane=new THREE.Plane(),off=new V3(),tmp=new V3(),downEl=null,wasSel=false,lastClick=0;
+var ray=new THREE.Raycaster(),mode=null,last=[0,0],moved=0,plane=new THREE.Plane(),off=new V3(),tmp=new V3(),downEl=null,wasSel=false,lastClick=0,ptrXY=[0,0],keyScale=null;
+var objUndo=[],objRedo=[],historyLock=false;
+function histPush(){if(historyLock)return;objUndo.push(ser());if(objUndo.length>60)objUndo.shift();objRedo=[]}
+function histApply(from,to){if(!from.length)return;to.push(ser());historyLock=true;deser(from.pop());historyLock=false;gzSig='';gizUpd()}
 function setRay(e){var r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam)}
 cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY];moved=0;
  if(e.button===2||e.button===1){rmb=true;mode=e.button===1?'pan':'orbit';downEl=null;return}
@@ -1192,30 +1224,34 @@ cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);
   if(downEl){if(!wasSel||e.shiftKey)applyPick(downEl,e.shiftKey);if(em.vs.size){mode='emove';var m=em.m,P=m.userData.poly;em.drag={orig:{}};em.vs.forEach(function(i){em.drag.orig[i]=P.v[i].slice()});
    var c=m.localToWorld(cen());plane.setFromNormalAndCoplanarPoint(cam.getWorldDirection(new V3()),c);setRay(e);ray.ray.intersectPlane(plane,tmp);em.drag.s=m.worldToLocal(tmp.clone());em.drag.pushed=false}}
   return}
- if(gz.visible&&gzStart(e)){mode='gizmo';return}
+ if(gz.visible&&gzStart(e)){histPush();mode='gizmo';return}
  setRay(e);var h=ray.intersectObjects(objs)[0];
- if(h){select(h.object);plane.setFromNormalAndCoplanarPoint(new V3(0,1,0),h.object.position);if(ray.ray.intersectPlane(plane,tmp))off.copy(h.object.position).sub(tmp);mode=tool==='rot'?'rot':tool==='scl'?'scl':'drag';
+ if(h){select(h.object);histPush();plane.setFromNormalAndCoplanarPoint(new V3(0,1,0),h.object.position);if(ray.ray.intersectPlane(plane,tmp))off.copy(h.object.position).sub(tmp);mode=tool==='rot'?'rot':tool==='scl'?'scl':'drag';
   var now=Date.now();if(now-lastClick<350){lastClick=0;mode=null;enter();return}lastClick=now}
  else mode='orbit'});
-cv.addEventListener('pointermove',function(e){if(!mode)return;var dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
+cv.addEventListener('pointermove',function(e){ptrXY=[e.clientX,e.clientY];if(!mode)return;var dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
  if(mode==='pan'){var ps=rad*.0018;tgt.x-=Math.cos(th)*dx*ps;tgt.z+=Math.sin(th)*dx*ps;tgt.y+=dy*ps;camUpd();return}
  if(mode==='orbit'){th-=dx*.01;ph=Math.min(1.5,Math.max(.15,ph-dy*.01));camUpd()}
  else if(mode==='paint'){setRay(e);var hm=ray.intersectObject(pm.obj)[0];if(hm&&hm.uv)dot(pm.obj,hm.uv.x*PW,(1-hm.uv.y)*PH)}
  else if(mode==='gizmo'){gzMove(e)}
+ else if(mode==='keyscale'&&sel&&keyScale){var delta=Math.exp(-(e.clientY-keyScale.y)*.01),v=keyScale.s.clone();if(keyScale.axis===null)v.multiplyScalar(delta);else if(keyScale.axis==='x')v.x*=delta;else if(keyScale.axis==='y')v.y*=delta;else if(keyScale.axis==='z')v.z*=delta;sel.scale.set(Math.max(.01,v.x),Math.max(.01,v.y),Math.max(.01,v.z))}
  else if(mode==='rot'&&sel){sel.rotation.y+=dx*.01}
  else if(mode==='scl'&&sel){sel.scale.multiplyScalar(Math.max(.2,1-dy*.01))}
  else if(mode==='drag'&&sel){setRay(e);if(ray.ray.intersectPlane(plane,tmp)){sel.position.x=tmp.x+off.x;sel.position.z=tmp.z+off.z}}
  else if(mode==='emove'&&moved>3){if(!em.drag.pushed){var keep=em.m.userData.poly,o=em.drag.orig;em.undo.push(JSON.stringify({v:keep.v.map(function(p,i){return o[i]||p}),f:keep.f}));em.drag.pushed=true}
   setRay(e);if(ray.ray.intersectPlane(plane,tmp)){var l=em.m.worldToLocal(tmp.clone()).sub(em.drag.s),P=em.m.userData.poly;for(var i in em.drag.orig){var q=em.drag.orig[i];P.v[i]=[q[0]+l.x,q[1]+l.y,q[2]+l.z]}refresh()}}});
-cv.addEventListener('pointerup',function(){if(mode==='paint')pm.last=null;if(rmb){rmb=false;mode=null;return}
+cv.addEventListener('pointerup',function(){if(mode==='keyscale')return;if(mode==='paint')pm.last=null;if(rmb){rmb=false;mode=null;return}
  if(em.on&&moved<4&&!downEl){em.vs=new Set();em.fs=new Set();overlay()}else if(!em.on&&mode==='orbit'&&moved<4)select(null);mode=null});
 cv.addEventListener('wheel',function(e){e.preventDefault();rad=Math.min(40,Math.max(3,rad*(e.deltaY>0?1.08:.92)));camUpd()},{passive:false});
 function resize(){var w=vp.clientWidth,h=vp.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(vp);resize();camUpd();
 var rmb=false,tool='mov',keys={};
 cv.addEventListener('contextmenu',function(e){e.preventDefault()});
-addEventListener('keydown',function(e){var a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;keys[e.code]=1;if(e.code==='KeyF'&&sel&&!em.on){new THREE.Box3().setFromObject(sel).getCenter(tgt);camUpd()}
- if((e.ctrlKey||e.metaKey)&&e.code==='KeyD'){e.preventDefault();if(!em.on)msg(run('копія')||'')}});
+addEventListener('keydown',function(e){var a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;keys[e.code]=1;if(view==='ed'&&keyScale){if(e.code==='KeyX'||e.code==='KeyY'||e.code==='KeyZ'){keyScale.axis=e.code.slice(-1).toLowerCase();e.preventDefault();msg('Scale по осі '+keyScale.axis.toUpperCase()+' · Enter — підтвердити · Esc — скасувати')}else if(e.code==='Escape'){e.preventDefault();sel.scale.copy(keyScale.s);keyScale=null;mode=null;msg('Масштабування скасовано')}else if(e.code==='Enter'){e.preventDefault();keyScale=null;mode=null;msg('Масштаб застосовано')}return}if(e.code==='KeyF'&&sel&&!em.on){new THREE.Box3().setFromObject(sel).getCenter(tgt);camUpd()}
+ if(e.code==='KeyS'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!em.on&&sel&&view==='ed'){e.preventDefault();histPush();keyScale={s:sel.scale.clone(),x:ptrXY[0],y:ptrXY[1],axis:null};last=ptrXY.slice();mode='keyscale';msg('Scale: рухай мишу вгору/вниз · X/Y/Z — вісь · Enter — підтвердити · Esc — скасувати')}
+ if((e.ctrlKey||e.metaKey)&&e.code==='KeyD'){e.preventDefault();if(!em.on)msg(run('копія')||'')}
+if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();if(em.on){if(em.undo.length)eop('undo')}else histApply(objUndo,objRedo)}
+if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();if(!em.on)histApply(objRedo,objUndo)}});
 addEventListener('keyup',function(e){delete keys[e.code]});addEventListener('blur',function(){keys={}});
 function fly(){if(!(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.KeyQ||keys.KeyE))return;
  var sp=keys.ShiftLeft||keys.ShiftRight?.5:.15,fx=-Math.sin(th),fz=-Math.cos(th),f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
@@ -1232,6 +1268,40 @@ prEl.addEventListener('input',function(e){var i=e.target,v=parseFloat(i.value);i
  if(g===0)sel.position.setComponent(a,v);else if(g===1){var q=[sel.rotation.x,sel.rotation.y,sel.rotation.z];q[a]=v*Math.PI/180;sel.rotation.set(q[0],q[1],q[2])}else if(v>.01)sel.scale.setComponent(a,v)});
 
 /* ---------- Roblox Studio style solid modeling (voxel Boolean CSG) ---------- */
+
+/* ---------- Заокруглення геометрії ---------- */
+var roundOriginal=new WeakMap();
+function roundClonePoly(P){return{v:P.v.map(function(v){return v.slice()}),f:P.f.map(function(f){return f.slice()})}}
+function roundApply(){
+ var m=sel;if(!m){$('roundInfo').textContent='Спочатку вибери деталь у сцені.';return}
+ if(!m.userData.poly||!m.userData.poly.v||!m.userData.poly.f){$('roundInfo').textContent='Ця форма не підтримує редагування заокруглення.';return}
+ var P=m.userData.poly,orig=roundOriginal.get(m);
+ if(!orig){orig=roundClonePoly(P);roundOriginal.set(m,orig)}
+ histPush();
+ var src=roundClonePoly(orig),adj=src.v.map(function(){return new Set()});
+ src.f.forEach(function(f){for(var i=0;i<f.length;i++){var a=f[i],b=f[(i+1)%f.length];adj[a].add(b);adj[b].add(a)}});
+ var typ=$('roundType').value,amt=+$('roundAmt').value/100,steps=+$('roundSteps').value;
+ var strength=amt*(typ==='corners'?.8:typ==='edges'?.48:1.15);
+ for(var it=0;it<steps;it++){
+  var next=src.v.map(function(v,i){
+   var ns=Array.from(adj[i]);if(!ns.length)return v.slice();
+   var av=[0,0,0];ns.forEach(function(j){for(var k=0;k<3;k++)av[k]+=src.v[j][k]/ns.length});
+   var w=Math.min(.42,strength/(1+it*.22));
+   return v.map(function(x,k){return x*(1-w)+av[k]*w});
+  });
+  src.v=next;
+ }
+ m.userData.poly=src;m.geometry.dispose();m.geometry=buildGeo(src);m.geometry.computeBoundingSphere();m.geometry.computeBoundingBox();
+ m.userData.edited=true;select(m);if(helper)helper.update();
+ $('roundInfo').textContent='Готово: заокруглення застосовано до «'+(m.userData.kind||'деталі')+'». Спробуй інший тип або скасуй Ctrl+Z.';
+}
+$('roundAmt').addEventListener('input',function(){$('roundAmtLabel').textContent=this.value+'%'});
+$('bApplyRound').onclick=roundApply;
+$('bResetRound').onclick=function(){
+ var m=sel,orig=m&&roundOriginal.get(m);if(!m||!orig){$('roundInfo').textContent='Для цієї деталі ще немає збереженої початкової форми.';return}
+ histPush();m.userData.poly=roundClonePoly(orig);m.geometry.dispose();m.geometry=buildGeo(m.userData.poly);m.userData.edited=true;select(m);if(helper)helper.update();$('roundInfo').textContent='Початкову форму відновлено.';
+};
+
 function unionRefresh(){
  var a=$('unionA'),b=$('unionB');if(!a||!b)return;var oldA=a.value,oldB=b.value;
  [a,b].forEach(function(selEl){selEl.innerHTML='';objs.forEach(function(o,i){var op=document.createElement('option');op.value=String(i);op.textContent=(i+1)+'. '+(o.userData.kind||'Part');selEl.appendChild(op)})});
@@ -1241,7 +1311,7 @@ function unionRefresh(){
 function pointInside(mesh,point,ray){ray.set(point,new THREE.Vector3(1,0,0));ray.near=0;ray.far=1e5;var hits=ray.intersectObject(mesh,false),n=0,last=-1e9;for(var i=0;i<hits.length;i++){if(Math.abs(hits[i].distance-last)>1e-5){n++;last=hits[i].distance}}return(n%2)===1}
 var unionNegateB=false;
 function voxelBoolean(op){
- if(op==='union'&&unionNegateB){op='subtract';unionNegateB=false;$('bNegate').classList.remove('on')}
+ if(op==='union'&&unionNegateB){op='subtract';unionNegateB=false;setNegPreview(false);$('bNegate').classList.remove('on');$('bNegate').textContent='Negate B'}
  var ia=+$('unionA').value,ib=+$('unionB').value,A=objs[ia],B=objs[ib];if(!A||!B||A===B){msg('Вибери дві різні деталі.');return}
  A.updateMatrixWorld(true);B.updateMatrixWorld(true);var ba=new THREE.Box3().setFromObject(A),bb=new THREE.Box3().setFromObject(B),bounds=ba.clone();if(op==='union')bounds.union(bb);else if(op==='intersect')bounds.intersect(bb);if(bounds.isEmpty()){msg('У деталей немає спільного об’єму.');return}
  var size=new THREE.Vector3();bounds.getSize(size);var step=Math.max(size.x,size.y,size.z)/32,nx=Math.max(2,Math.ceil(size.x/step)),ny=Math.max(2,Math.ceil(size.y/step)),nz=Math.max(2,Math.ceil(size.z/step)),origin=bounds.min.clone().addScalar(-step*.5),ray=new THREE.Raycaster(),grid=new Uint8Array(nx*ny*nz),idx=function(x,y,z){return(z*ny+y)*nx+x},pt=new THREE.Vector3();
@@ -1253,7 +1323,7 @@ function voxelBoolean(op){
 }
 document.querySelectorAll('[data-tab="union"]').forEach(function(b){b.addEventListener('click',unionRefresh)});
 $('bUnion').onclick=function(){voxelBoolean('union')};$('bSubtract').onclick=function(){voxelBoolean('subtract')};$('bIntersect').onclick=function(){voxelBoolean('intersect')};
-$('bNegate').onclick=function(){unionNegateB=!unionNegateB;this.classList.toggle('on',unionNegateB);this.textContent=unionNegateB?'Negate B ✓':'Negate B';msg(unionNegateB?'Деталь B позначена як різак. Натисни Union.':'Режим Negate вимкнено.')};
+$('bNegate').onclick=function(){unionNegateB=!unionNegateB;setNegPreview(unionNegateB);this.classList.toggle('on',unionNegateB);this.textContent=unionNegateB?'Negate B ✓':'Negate B';msg(unionNegateB?'Деталь B — негатив: червона й напівпрозора. Натисни Union для вирізання.':'Режим Negate вимкнено.')};
 $('bSeparate').onclick=function(){var m=objs[+$('unionA').value],parts=m&&m.userData.booleanParts;if(!parts){msg('Спочатку вибери результат Union.');return}var copy=parts.slice();rem(m);copy.forEach(function(d){var q=mk(d.k,d.c,d.P);q.position.fromArray(d.p);q.rotation.set(d.r[0],d.r[1],d.r[2]);q.scale.fromArray(d.s)});select(objs[objs.length-1]||null);unionRefresh();msg('Відокремлено назад на дві деталі.')};
 var _unionSelect=select;select=function(m){_unionSelect(m);if($('unionA'))unionRefresh()};
 /* ---------- режими Studio / Play ---------- */
@@ -1264,6 +1334,7 @@ var ADM=[
  ['tabTex','.tabs [data-tab="tex"]','Вкладка «Текстури»','Tab “Textures”','Вкладка «Текстуры»'],
  ['tabAI','.tabs [data-tab="ai"]','Вкладка «ШІ»','AI tab','Вкладка «ИИ»'],
  ['tabUnion','.tabs [data-tab="union"]','Вкладка Union','Union tab','Вкладка Union'],
+ ['tabRound','.tabs [data-tab="round"]','Вкладка «Заокруглення»','Rounding tab','Вкладка «Скругление»'],
  ['ribbon','#ribbon','Уся стрічка інструментів','Whole tool ribbon','Вся лента инструментов'],
  ['tools','.tools','Ліва панель інструментів (рух/обертання)','Left tools (move/rotate)','Левая панель инструментов'],
  ['stObj','[data-st="obj"]','Права панель: «Об’єкти»','Side tab “Objects”','Правая панель: «Объекты»'],
