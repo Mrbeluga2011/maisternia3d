@@ -1209,7 +1209,7 @@ function gzMove(e){var g=gzDrag;if(!g||!sel)return;
  if(tool==='rot'){setRay(e);plane.setFromNormalAndCoplanarPoint(g.d,g.p0);if(!ray.ray.intersectPlane(plane,tmp))return;var v=tmp.clone().sub(g.p0),da=Math.atan2(v.dot(g.v2),v.dot(g.u))-g.a0,st=Math.PI/12;if(!e.altKey)da=Math.round(da/st)*st;sel.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(g.d,da).multiply(g.q0));return}
  var t1=axT(e,g.p0,g.d);if(t1===null)return;var dl=t1-g.t0;
  if(tool==='mov'){if(!e.altKey)dl=Math.round(dl*2)/2;sel.position.copy(g.p0).addScaledVector(g.d,dl)}
- else{var f=1+dl/(1.1*gz.scale.x),c=[g.s0.x,g.s0.y,g.s0.z][g.ax];sel.scale.setComponent(g.ax,Math.max(.1,c*f))}}
+ else{var f=Math.exp(dl/Math.max(.001,gz.scale.x*.85)),c=[g.s0.x,g.s0.y,g.s0.z][g.ax];sel.scale.setComponent(g.ax,Math.max(.01,c*f))}}
 
 /* ---------- миша ---------- */
 var ray=new THREE.Raycaster(),mode=null,last=[0,0],moved=0,plane=new THREE.Plane(),off=new V3(),tmp=new V3(),downEl=null,wasSel=false,lastClick=0,ptrXY=[0,0],keyScale=null;
@@ -1274,26 +1274,34 @@ var roundOriginal=new WeakMap();
 function roundClonePoly(P){return{v:P.v.map(function(v){return v.slice()}),f:P.f.map(function(f){return f.slice()})}}
 function roundApply(){
  var m=sel;if(!m){$('roundInfo').textContent='Спочатку вибери деталь у сцені.';return}
- if(!m.userData.poly||!m.userData.poly.v||!m.userData.poly.f){$('roundInfo').textContent='Ця форма не підтримує редагування заокруглення.';return}
- var P=m.userData.poly,orig=roundOriginal.get(m);
- if(!orig){orig=roundClonePoly(P);roundOriginal.set(m,orig)}
+ if(!m.userData.poly||!m.userData.poly.v||!m.userData.poly.f){$('roundInfo').textContent='Ця форма не підтримує заокруглення.';return}
+ var original=roundOriginal.get(m);
+ if(!original){original=roundClonePoly(m.userData.poly);roundOriginal.set(m,original)}
  histPush();
- var src=roundClonePoly(orig),adj=src.v.map(function(){return new Set()});
- src.f.forEach(function(f){for(var i=0;i<f.length;i++){var a=f[i],b=f[(i+1)%f.length];adj[a].add(b);adj[b].add(a)}});
- var typ=$('roundType').value,amt=+$('roundAmt').value/100,steps=+$('roundSteps').value;
- var strength=amt*(typ==='corners'?.8:typ==='edges'?.48:1.15);
+ var src=roundClonePoly(original),typ=$('roundType').value,amt=+$('roundAmt').value/100,steps=+$('roundSteps').value;
+ var adj=src.v.map(function(){return new Set()}),edgeFaces={};
+ src.f.forEach(function(f,fi){for(var i=0;i<f.length;i++){var a=f[i],b=f[(i+1)%f.length],key=a<b?a+'_'+b:b+'_'+a;adj[a].add(b);adj[b].add(a);(edgeFaces[key]=edgeFaces[key]||[]).push(fi)}});
+ var min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+ src.v.forEach(function(v){for(var k=0;k<3;k++){min[k]=Math.min(min[k],v[k]);max[k]=Math.max(max[k],v[k])}});
+ var before=src.v.map(function(v){return v.slice()}),strength=amt*(typ==='corners'?.36:typ==='edges'?.24:.42);
+ // Smooth the vertex positions while retaining the exact original bounding box.
  for(var it=0;it<steps;it++){
   var next=src.v.map(function(v,i){
    var ns=Array.from(adj[i]);if(!ns.length)return v.slice();
-   var av=[0,0,0];ns.forEach(function(j){for(var k=0;k<3;k++)av[k]+=src.v[j][k]/ns.length});
-   var w=Math.min(.42,strength/(1+it*.22));
-   return v.map(function(x,k){return x*(1-w)+av[k]*w});
+   var avg=[0,0,0];ns.forEach(function(j){for(var k=0;k<3;k++)avg[k]+=src.v[j][k]/ns.length});
+   var w=strength/(1+it*.35);
+   if(typ==='corners'&&ns.length<3)w*=.25;
+   if(typ==='edges'&&ns.length>4)w*=.35;
+   return v.map(function(x,k){return x*(1-w)+avg[k]*w});
   });
   src.v=next;
  }
- m.userData.poly=src;m.geometry.dispose();m.geometry=buildGeo(src);m.geometry.computeBoundingSphere();m.geometry.computeBoundingBox();
- m.userData.edited=true;select(m);if(helper)helper.update();
- $('roundInfo').textContent='Готово: заокруглення застосовано до «'+(m.userData.kind||'деталі')+'». Спробуй інший тип або скасуй Ctrl+Z.';
+ var smn=[Infinity,Infinity,Infinity],smx=[-Infinity,-Infinity,-Infinity];
+ src.v.forEach(function(v){for(var k=0;k<3;k++){smn[k]=Math.min(smn[k],v[k]);smx[k]=Math.max(smx[k],v[k])}});
+ src.v=src.v.map(function(v){return v.map(function(x,k){var den=smx[k]-smn[k];return den>1e-8?min[k]+(x-smn[k])/(den)*(max[k]-min[k]):x})});
+ m.userData.poly=src;m.geometry.dispose();m.geometry=buildGeo(src);m.geometry.computeBoundingSphere();m.geometry.computeBoundingBox();m.userData.edited=true;
+ select(m);if(helper)helper.update();
+ $('roundInfo').textContent='Заокруглення застосовано без зміни габаритів об’єкта. Ctrl+Z — скасувати.';
 }
 $('roundAmt').addEventListener('input',function(){$('roundAmtLabel').textContent=this.value+'%'});
 $('bApplyRound').onclick=roundApply;
@@ -1308,16 +1316,26 @@ function unionRefresh(){
  if(objs.length){a.value=objs[+oldA]!=null?oldA:'0';b.value=objs[+oldB]!=null?oldB:String(Math.min(1,objs.length-1))}
  var ok=objs.length>=2;$('bUnion').disabled=!ok;$('bSubtract').disabled=!ok;$('bIntersect').disabled=!ok;$('bNegate').disabled=!ok;var chosen=objs[+$('unionA').value];$('bSeparate').disabled=!(chosen&&chosen.userData.booleanParts);
 }
-function pointInside(mesh,point,ray){ray.set(point,new THREE.Vector3(1,0,0));ray.near=0;ray.far=1e5;var hits=ray.intersectObject(mesh,false),n=0,last=-1e9;for(var i=0;i<hits.length;i++){if(Math.abs(hits[i].distance-last)>1e-5){n++;last=hits[i].distance}}return(n%2)===1}
-var unionNegateB=false;
+function pointInside(mesh,point,ray){ray.set(point,new THREE.Vector3(1,.371,.217).normalize());ray.near=0;ray.far=1e5;var hits=ray.intersectObject(mesh,false),n=0,last=-1e9;for(var i=0;i<hits.length;i++){if(Math.abs(hits[i].distance-last)>1e-5){n++;last=hits[i].distance}}return(n%2)===1}
+var unionNegateB=false,negPreviewState=new WeakMap();
+function setNegPreview(on){
+ var b=objs[+$('unionB').value];if(!b)return;
+ if(on){
+  if(!negPreviewState.has(b))negPreviewState.set(b,{color:b.material.color.getHex(),opacity:b.material.opacity,transparent:b.material.transparent,depthWrite:b.material.depthWrite});
+  b.material.color.setHex(0xff3030);b.material.transparent=true;b.material.opacity=.38;b.material.depthWrite=false;b.material.needsUpdate=true;
+ }else{
+  var st=negPreviewState.get(b);if(st){b.material.color.setHex(st.color);b.material.opacity=st.opacity;b.material.transparent=st.transparent;b.material.depthWrite=st.depthWrite;b.material.needsUpdate=true;negPreviewState.delete(b)}
+ }
+}
+
 function voxelBoolean(op){
  if(op==='union'&&unionNegateB){op='subtract';unionNegateB=false;setNegPreview(false);$('bNegate').classList.remove('on');$('bNegate').textContent='Negate B'}
  var ia=+$('unionA').value,ib=+$('unionB').value,A=objs[ia],B=objs[ib];if(!A||!B||A===B){msg('Вибери дві різні деталі.');return}
- A.updateMatrixWorld(true);B.updateMatrixWorld(true);var ba=new THREE.Box3().setFromObject(A),bb=new THREE.Box3().setFromObject(B),bounds=ba.clone();if(op==='union')bounds.union(bb);else if(op==='intersect')bounds.intersect(bb);if(bounds.isEmpty()){msg('У деталей немає спільного об’єму.');return}
- var size=new THREE.Vector3();bounds.getSize(size);var step=Math.max(size.x,size.y,size.z)/32,nx=Math.max(2,Math.ceil(size.x/step)),ny=Math.max(2,Math.ceil(size.y/step)),nz=Math.max(2,Math.ceil(size.z/step)),origin=bounds.min.clone().addScalar(-step*.5),ray=new THREE.Raycaster(),grid=new Uint8Array(nx*ny*nz),idx=function(x,y,z){return(z*ny+y)*nx+x},pt=new THREE.Vector3();
+ A.updateMatrixWorld(true);B.updateMatrixWorld(true);var ba=new THREE.Box3().setFromObject(A),bb=new THREE.Box3().setFromObject(B),bounds=ba.clone();if(op==='union')bounds.union(bb);else if(op==='intersect')bounds.intersect(bb);if(bounds.isEmpty()){msg('У деталей немає спільного об’єму.');return}histPush();
+ var size=new THREE.Vector3();bounds.getSize(size);var step=Math.max(size.x,size.y,size.z)/56,nx=Math.max(2,Math.ceil(size.x/step)),ny=Math.max(2,Math.ceil(size.y/step)),nz=Math.max(2,Math.ceil(size.z/step)),origin=bounds.min.clone().addScalar(-step*.5),ray=new THREE.Raycaster(),grid=new Uint8Array(nx*ny*nz),idx=function(x,y,z){return(z*ny+y)*nx+x},pt=new THREE.Vector3();
  for(var z=0;z<nz;z++)for(var y=0;y<ny;y++)for(var x=0;x<nx;x++){pt.set(origin.x+(x+.5)*step,origin.y+(y+.5)*step,origin.z+(z+.5)*step);var aa=pointInside(A,pt,ray),bb2=pointInside(B,pt,ray),yes=op==='union'?(aa||bb2):op==='subtract'?(aa&&!bb2):(aa&&bb2);if(yes)grid[idx(x,y,z)]=1}
- var verts=[],faces=[],center=bounds.getCenter(new THREE.Vector3()),dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],corners=[[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],[[0,0,1],[0,0,0],[1,0,0],[1,0,1]],[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]];
- for(z=0;z<nz;z++)for(y=0;y<ny;y++)for(x=0;x<nx;x++)if(grid[idx(x,y,z)])for(var d=0;d<6;d++){var xx=x+dirs[d][0],yy=y+dirs[d][1],zz=z+dirs[d][2],solid=xx>=0&&yy>=0&&zz>=0&&xx<nx&&yy<ny&&zz<nz&&grid[idx(xx,yy,zz)];if(solid)continue;var face=[];for(var c=0;c<4;c++){var cr=corners[d][c];face.push(verts.length);verts.push([origin.x+(x+cr[0])*step-center.x,origin.y+(y+cr[1])*step-center.y,origin.z+(z+cr[2])*step-center.z])}faces.push(face)}
+ var verts=[],faces=[],vmap={},center=bounds.getCenter(new THREE.Vector3()),dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],corners=[[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],[[0,0,1],[0,0,0],[1,0,0],[1,0,1]],[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]];
+ for(z=0;z<nz;z++)for(y=0;y<ny;y++)for(x=0;x<nx;x++)if(grid[idx(x,y,z)])for(var d=0;d<6;d++){var xx=x+dirs[d][0],yy=y+dirs[d][1],zz=z+dirs[d][2],solid=xx>=0&&yy>=0&&zz>=0&&xx<nx&&yy<ny&&zz<nz&&grid[idx(xx,yy,zz)];if(solid)continue;var face=[];for(var c=0;c<4;c++){var cr=corners[d][c],vx=x+cr[0],vy=y+cr[1],vz=z+cr[2],vk=vx+','+vy+','+vz,vi=vmap[vk];if(vi===undefined){vi=verts.length;vmap[vk]=vi;verts.push([origin.x+vx*step-center.x,origin.y+vy*step-center.y,origin.z+vz*step-center.z])}face.push(vi)}faces.push(face)}
  if(!faces.length){msg('Результат порожній — деталі можуть не перетинатися.');return}
  var P={v:verts,f:faces},color=A.material.color.getHex(),parts=[A,B].map(function(o){return{k:o.userData.kind,c:o.material.color.getHex(),P:JSON.parse(JSON.stringify(o.userData.poly)),p:o.position.toArray(),r:[o.rotation.x,o.rotation.y,o.rotation.z],s:o.scale.toArray()}});rem(A);if(objs.indexOf(B)>=0)rem(B);var M=mk('union',color,P);M.position.copy(center);M.userData.kind='union';M.userData.booleanParts=parts;select(M);fitCam(M);unionRefresh();$('unionA').value=String(objs.indexOf(M));$('unionB').value=String(objs.indexOf(M));$('bSeparate').disabled=false;$('unionInfo').textContent='Готово: '+({union:'Union',subtract:'Subtract',intersect:'Intersect'}[op])+'. Створено одну сітку з '+faces.length+' граней.';
 }
