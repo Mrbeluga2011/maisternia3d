@@ -708,8 +708,10 @@ function aiNorm(text){if(/=>|->/.test(text)||/^\s*(запам|навчи|вив�
   AIVOC.forEach(function(vw){if(Math.abs(vw.length-l.length)>th)return;var d=aiDist(l,vw);if(d<=th&&(d<=1||vw[0]===l[0])){if(d<bd){bd=d;best=vw;tie=false}else if(d===bd&&vw!==best)tie=true}});
   return best&&!tie?best:w})}
 function aiType(w,x){clearInterval(w._ty);var n=0,len=x.length,st=Math.max(1,Math.ceil(len/80)),tn=document.createTextNode('');w.textContent='';w.appendChild(tn);w._ty=setInterval(function(){n+=st;tn.nodeValue=x.slice(0,n);logEl.scrollTop=logEl.scrollHeight;if(n>=len)clearInterval(w._ty)},20)}
-function gBtn(w,q,im){var a=document.createElement('a');a.href='https://www.google.com/'+(im?'search?tbm=isch&':'search?')+'q='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';a.textContent=im?'🔎 Більше в Google Картинках':'🔎 Шукати в Google';a.style.cssText='display:inline-block;margin-top:6px;color:var(--accent)';w.appendChild(document.createElement('br'));w.appendChild(a)}
-async function nnAI(text){text=aiNorm(text).replace(/^\s*(роскажи|раскажи)/i,'розкажи');nnBusy(true);var st={user:false};aiSt=st;aiAbort={abort:function(){st.user=true}};var w=bub('a','🧠 …');
+function gBtn(w,q,im){if(!im)return;var a=document.createElement('a');a.href='https://www.google.com/'+(im?'search?tbm=isch&':'search?')+'q='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';a.textContent=im?'🔎 Більше в Google Картинках':'🔎 Шукати в Google';a.style.cssText='display:inline-block;margin-top:6px;color:var(--accent)';w.appendChild(document.createElement('br'));w.appendChild(a)}
+function askFix(t){var m=/^\s*(?:(?:розкажи|роскажи|раскажи)\s+(?:мені\s+)?про\s+(.+?)|про\s+(.+?)\s+(?:розкажи|роскажи|раскажи))[\s?!.]*$/i.exec(t);
+ if(!m)return t.replace(/^\s*(роскажи|раскажи)/i,'розкажи');var x=m[1]||m[2];if(/^блендер[а-яіїє]{0,2}$/i.test(x))x='Blender графіка';return 'розкажи про '+x}
+async function nnAI(text){text=askFix(aiNorm(text));nnBusy(true);var st={user:false};aiSt=st;aiAbort={abort:function(){st.user=true}};var w=bub('a','🧠 …');
  function say(x){if(/^🤔|^🔎 Шукаю/.test(x)||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){clearInterval(w._ty);w.textContent=x;logEl.scrollTop=logEl.scrollHeight}else aiType(w,x)}
  try{
   if(/^\s*(розкажи|поясни)\s*$/i.test(text)){say('🧠 Про що саме? Наприклад: «розкажи про космос».');return}
@@ -723,7 +725,7 @@ async function nnAI(text){text=aiNorm(text).replace(/^\s*(роскажи|рас�
   var cf=nnConf(text);
   if(cf.s<(AIBV.test(text)?.22:text.trim().split(/\s+/).length<=4?.4:9)){var r=run(text);if(r){say(r);return}if(/\?\s*$|^(що|як|хто|де|коли|чому|яка|який|яке|скільки|what|how|who|where|why|when|что|как|кто|где|почему)\s/i.test(text.trim())){if(!await gem()){say('🧠 Цього не знаю в пам’яті й у Вікіпедії.');gBtn(w,text.trim())}}else if(text.trim().split(/\s+/).length<=4){say('🔎 Шукаю незнайоме слово…');var nk=await wikiAsk(text);
    if(nk){nnKB().push({q:text.trim(),a:nk.a,s:'w'});NN.kv=null;XT.wiki++;nnSave();xlog('📖 Знайшла незнайоме слово: «'+nk.title+'»');say('📖 «'+nk.title+'» (Вікіпедія):\n'+nk.a)}
-   else if(!await gem()){xlog('🔎 Не знайшла: «'+text.trim()+'»');say('🧠 Не знайшла це у Вікіпедії. Можна пошукати в Google:');gBtn(w,text.trim())}}else say('🧠 Не зрозуміла. Можу побудувати: '+Object.keys(NAMEL).map(function(k){return NAMEL[k][0]}).join(', ')+'. Або запитай щось про студію.');return}
+   else if(!await gem()){xlog('🔎 Не знайшла: «'+text.trim()+'»');say('🧠 Пошукала, але не знайшла відповіді. Спробуй написати інакше.');gBtn(w,text.trim())}}else say('🧠 Не зрозуміла. Можу побудувати: '+Object.keys(NAMEL).map(function(k){return NAMEL[k][0]}).join(', ')+'. Або запитай щось про студію.');return}
   await aiThink(say);var pc=aiMake(text);if(!pc){say('🧠 Нічого не згенерувала, спробуй інакше.');return}var parts={length:pc};
   say('🧠 Нейромережа згенерувала: '+parts.length+' частин (впевненість '+Math.round(Math.min(1,cf.s)*100)+'%, схоже на «'+cf.n+'»). Не подобається — натисни ще раз, дам інший варіант.');
  }catch(e){say('🧠 Помилка: '+(e&&e.message||e))}
@@ -1546,8 +1548,9 @@ async function check(pw){var d=await crypto.subtle.digest('SHA-256',new TextEnco
   var m=i&&/^\s*(?:адмін|админ|admin|flvsy)(?:\s+(\S+))?\s*$/i.exec(i.value);if(!m)return;
   e.preventDefault();e.stopImmediatePropagation();i.value='';if(m[1])check(m[1]);else ask()}
  if(window.M3D)window.M3D.gem=async function(q){var k=localStorage.getItem('m3d.gkey');if(!k)return null;
-  var res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:AbortSignal.timeout(60000),
-   body:JSON.stringify({contents:[{parts:[{text:'Відповідай українською, коротко і просто. Якщо не знаєш, так і скажи. Питання: '+q}]}]})});
+  async function send(search){return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},signal:AbortSignal.timeout(60000),
+   body:JSON.stringify({contents:[{parts:[{text:'Відповідай українською, коротко і просто. Якщо не знаєш, так і скажи. Питання: '+q}]}],tools:search?[{google_search:{}}]:undefined})})}
+  var res=await send(true);if(!res.ok)res=await send(false);
   if(!res.ok)throw new Error('помилка '+res.status);var j=await res.json();
   return (((j.candidates||[])[0]||{}).content||{parts:[]}).parts.map(function(p){return p.text||''}).join('').trim()||null};
  window.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='cmd')grab(e)},true);
