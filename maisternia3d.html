@@ -206,6 +206,9 @@ body:not(.admUnl) #bAdm,body:not(.admUnl) #bAdmH{display:none}
  #side.rail #sideRail .ic{width:17px;height:17px}
 }
 @media (max-width:900px){.app.minit{grid-template-columns:38px minmax(0,1fr)}}
+#adm .card{width:min(1180px,96vw)!important;max-height:94vh;overflow:auto}#adm #admList{max-height:34vh!important}
+#admPl{margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:36vh}.plS{padding:8px 10px;background:var(--bar);position:sticky;top:0}.plT{width:100%;border-collapse:collapse;font-size:12px}.plT th,.plT td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.plT th{color:var(--mut)}.plT tr.on td:nth-child(2){color:var(--ok)}
+#ytw{position:fixed;right:16px;bottom:16px;width:520px;max-width:calc(100% - 16px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px #000a}#ytw[hidden]{display:none}#ytH{cursor:move;touch-action:none}#ytb{padding:6px}#ytb .yr{display:flex;gap:6px;margin-bottom:6px}#ytb input{flex:1;min-width:0}#ytF iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:6px;background:#000}#ytw.min #ytb{display:none}
 </style>
 </head>
 <body>
@@ -300,9 +303,10 @@ body:not(.admUnl) #bAdm,body:not(.admUnl) #bAdmH{display:none}
 <input type="file" id="fileImg" accept="image/*" hidden>
 <input type="file" id="fileProj" accept=".json,application/json" hidden>
 
-<div class="ovl" id="adm" hidden><div class="card" style="width:min(580px,100%)">
+<div class="ovl" id="adm" hidden><div class="card">
  <h3 data-i="admT"></h3><p data-i="admInfo"></p>
  <div class="row" style="margin:0 0 8px"><label class="row muted" style="margin:0"><input type="checkbox" id="admOn"> <span data-i="admOn"></span></label><label class="row muted" style="margin:0"><input type="checkbox" id="admGhost"> <span data-i="admGhost"></span></label></div>
+<div class="row" style="justify-content:space-between;margin:6px 0 0"><h3 style="margin:0">Гравці</h3><span class="row" style="margin:0"><input id="plName" maxlength="24" placeholder="Твоє ім’я" style="width:150px"><button id="plClr">Очистити історію</button></span></div><div id="admPl"></div>
  <div id="admList" style="max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:8px"></div>
  <label class="muted" for="admPin" data-i="admPinL"></label>
  <div class="row" style="justify-content:flex-start;margin-top:0"><input type="password" id="admPin" autocomplete="new-password" style="width:160px" maxlength="20"><button id="admPinSet" data-i="admPinSet"></button><button id="admPinDel" data-i="admPinDel"></button></div>
@@ -325,6 +329,7 @@ body:not(.admUnl) #bAdm,body:not(.admUnl) #bAdmH{display:none}
 
 <div id="paw" hidden><div class="aih"><span data-i="p2d"></span><span class="hb"><button id="paUV">UV</button><button id="paMin" aria-label="Minimize"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button id="paX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div><div id="pcw"><canvas id="pcu" width="768" height="512"></canvas></div></div>
 
+<div id="ytw" hidden><div class="aih" id="ytH"><span>YouTube</span><span class="hb"><button id="ytMin" aria-label="Minimize">–</button><button id="ytX" aria-label="Close">×</button></span></div><div id="ytb"><div class="yr"><input id="ytU" placeholder="Посилання на відео або плейлист YouTube…"><button class="pri" id="ytGo">▶</button></div><div id="ytF"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/build/three.min.js'"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/examples/js/exporters/GLTFExporter.js'"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/OBJExporter.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/examples/js/exporters/OBJExporter.js'"></script>
@@ -1415,6 +1420,78 @@ $('bAdmC').onclick=function(){if(!boss())return;draw();pan.style.display='block'
 function pull(){if(!/^http/.test(location.protocol))return;fetch('control.json?'+Date.now(),{cache:'no-store'}).then(function(r){if(r.status===404){remote=null;return}if(r.ok)return r.json().then(function(j){remote=Object.assign({},D,j)})}).then(tick).catch(function(){})}
 tick();pull();setInterval(tick,1000);setInterval(pull,30000);
 })();
+})();
+/* ===== PATCH v2: видалення, фарбування, едіт-мод ШІ, YouTube, гравці ===== */
+(function(){
+var _build=build,_cr=createRoute,_brain=brain,_sys=sysPrompt,_ex=execDo,GID=0;
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+build=function(P){var n=objs.length;_build(P);var g='g'+(++GID),nm=window.__gn||null;for(var i=n;i<objs.length;i++){objs[i].userData.grp=g;objs[i].userData.gn=nm}};
+createRoute=function(a,s,w,n){var g=genMatch(s);window.__gn=g?g[0]:null;try{return _cr(a,s,w,n)}finally{window.__gn=null}};
+function grpOf(m){var g=m.userData.grp;return g&&m.userData.gn?objs.filter(function(o){return o.userData.grp===g}):[m]}
+function findG(s){var g=genMatch(s);if(!g)return null;for(var i=objs.length-1;i>=0;i--)if(objs[i].userData.gn===g[0])return grpOf(objs[i]);return null}
+function delRoute(s){
+ if(!/(?:видал|прибер|знищ|сотри|delete|remove|erase|удал|убер)/.test(s))return null;
+ if(/(?:все|всі|усе|всю|всё|all|everything|сцен|scene)/.test(s)){var c=objs.length;wipe();return say(T3('Видалено все ('+c+').','Deleted everything ('+c+').','Удалено всё ('+c+').'))}
+ var L=findG(s),nn=(s.match(/(\d+)/)||[])[0],m;
+ if(!L&&nn&&objs[+nn-1])L=[objs[+nn-1]];
+ if(!L){var k=pick(words(s),SH);if(k)for(var i=objs.length-1;i>=0;i--)if(objs[i].userData.kind===k){L=grpOf(objs[i]);break}}
+ if(!L&&sel)L=grpOf(sel);
+ if(!L&&objs.length)L=[objs[objs.length-1]];
+ if(!L)return say(t('first'));
+ L.slice().forEach(rem);return say(T3('Видалено: '+L.length+' шт.','Deleted: '+L.length,'Удалено: '+L.length+' шт.'))}
+function eFaces(m,test,ops){select(m);enter();var P=m.userData.poly;em.mode='f';em.fs=new Set();P.f.forEach(function(f,i){if(test(faceN(P,f)))em.fs.add(i)});sync();modeUI();ops.forEach(eop);leave();select(m)}
+function eVerts(m,pct,ops){select(m);enter();var P=m.userData.poly;em.mode='v';em.fs=new Set();em.vs=new Set();P.v.forEach(function(p,i){if(p[1]>0&&Math.random()<pct)em.vs.add(i)});modeUI();overlay();ops.forEach(eop);leave();select(m)}
+function shapeTree(L){var n=0;L.forEach(function(m){var k=m.userData.kind;
+ if(k==='cylinder'){eFaces(m,function(v){return v.y>.9},['ex','s-','ex','s-']);eFaces(m,function(v){return v.y<-.9},['s+']);n++}
+ else if(k==='sphere'){eVerts(m,.3,['y+','s+']);n++}});return n}
+function paintRoute(s,w){
+ if(!/(?:покрас|покраш|пофарб|зафарб|перефарб|розфарб|фарб|покрась|окрас|paint|recolor)/.test(s)||/(?:текстур|texture)/.test(s))return null;
+ var cn=colorOf(w);
+ if(cn===null)return say(T3('Яким кольором? Обери:','Which colour? Pick:','Каким цветом? Выбери:'),['зелений','червоний','жовтий','синій','оранжевий','білий'].map(function(c){return cmdA(c,s+' '+c)}));
+ var L=findG(s)||(sel?grpOf(sel):null)||(objs.length?grpOf(objs[objs.length-1]):null);if(!L)return say(t('first'));
+ var trunk=/(?:стовбур|ствол|trunk|кор[аи])/.test(s),leaf=/(?:листя|крон|листв|leaves|foliage)/.test(s),c=0;
+ L.forEach(function(m){var br=m.userData.kind==='cylinder'&&L.length>1;if(trunk&&!br)return;if((leaf||(L.length>1&&!trunk))&&br)return;
+  m.material.color.setHex(cn);var pt=m.userData.pt;if(pt){pt.x.fillStyle=hx(cn);pt.x.fillRect(0,0,PW,PH);pt.tx.needsUpdate=true;pt.url=null}c++});
+ return say(T3('Пофарбував ('+c+' частин).','Painted ('+c+' parts).','Покрасил ('+c+' частей).'))}
+function shapeRoute(s){
+ if(/(?:покращ|удоскон|улучш|improve|деталь|detail)/.test(s)){var L=findG(s)||(sel?grpOf(sel):null);if(!L)return say(t('first'));
+  var n=shapeTree(L);return say(T3('Покращив через режим редагування: видавив і звузив стовбур, розширив корінь, зробив крону нерівною ('+n+').','Improved with edit mode: extruded and tapered the trunk, flared the roots, bumped the crown ('+n+').','Улучшил через режим редактирования ('+n+').'))}
+ if(!em.on&&sel&&/(?:видави|витягни|extrude|выдави|вытяни)/.test(s)){var n2=Math.min(+(s.match(/\d+/)||[1])[0],6),dn=/(?:низ|bottom|вниз)/.test(s),ops=[];
+  for(var i=0;i<n2;i++){ops.push('ex');if(/(?:звуж|заост|taper|сузь)/.test(s))ops.push('s-')}
+  eFaces(sel,function(v){return dn?v.y<-.9:v.y>.9},ops);return say(T3('Видавив грань (×'+n2+').','Extruded the face (×'+n2+').','Выдавил грань (×'+n2+').'))}
+ return null}
+/* YouTube */
+function ytId(x){var m=String(x).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null}
+function ytOpen(x){var w=$('ytw'),f=$('ytF'),id=ytId(x),pl=String(x).match(/[?&]list=([\w-]+)/);w.hidden=false;w.classList.remove('min');
+ if(id)f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+(pl?'?list='+pl[1]:'')+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+ else if(pl)f.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/videoseries?list='+pl[1]+'" allowfullscreen></iframe>';
+ else if(x)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(x),'_blank');return !!(id||pl)}
+function ytRoute(text,s){if(!/(?:youtu|ютуб|юту|відео|видео|video|кліп|ролик)/.test(s))return null;
+ var q=text.replace(/(?:відкрий|покажи|увімкни|включи|open|play|show|открой|покажи|включи|youtube|ютуб|юту|відео|видео|video)/gi,'').trim(),ok=ytOpen(q||'');
+ return say(ok?T3('Вмикаю відео у вікні YouTube.','Playing in the YouTube window.','Включаю видео в окне YouTube.'):T3('Відкрив вікно YouTube. Встав посилання на відео. Дивитись відео сам я не можу, але можу відкрити пошук.','Opened the YouTube window. Paste a video link. I cannot watch videos myself, but I can open a search.','Открыл окно YouTube. Вставь ссылку на видео.'),q&&!ok?[{l:'YouTube: '+q,href:'https://www.youtube.com/results?search_query='+encodeURIComponent(q)}]:[])}
+function pre(text,s){return ytRoute(text,s)||delRoute(s)||shapeRoute(s)||paintRoute(s,words(s))}
+brain=async function(text,im,mdm){window.__last=text;RL=LI[ulang(text)];var s=norm(text);var r=null;
+ if(!im&&!(em.on&&mdm==='edit')){try{r=pre(text,s)}catch(e){console.error(e)}}if(r)return r;return _brain(text,im,mdm)};
+execDo=function(list){var rest=[],out=[];(Array.isArray(list)?list:[]).forEach(function(c){var r=null;try{r=pre(String(c),norm(c))}catch(e){}if(r)out.push(r.say);else rest.push(c)});return out.concat(_ex(rest))};
+sysPrompt=function(m){var r=_sys(m);if(m==='edit'||m==='tex')return r;return r+' RULES: never refuse to create, paint or delete; always act. Delete = {"mod":[{"i":N,"del":true}]} or do:["видали дерево"]. Paint = mod with "c" or do:["покрась дерево в зелений"]. Improve a model using edit mode via do:["покращ дерево","витягни верх 2"]. Build complex things from many "add" parts. YouTube: do:["відкрий ютуб <link>"].'};
+/* YouTube UI */
+var b=document.createElement('button');b.className='ghost';b.id='bYt';b.title='YouTube';b.innerHTML='<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg>';
+['bAdm','bAdmH'].forEach(function(id,i){var a=$(id);if(a){var c=i?b.cloneNode(true):b;a.parentNode.insertBefore(c,a);c.onclick=function(){$('ytw').hidden=!$('ytw').hidden}}});
+$('ytGo').onclick=function(){ytOpen($('ytU').value.trim())};$('ytU').onkeydown=function(e){if(e.key==='Enter')ytOpen(this.value.trim())};
+$('ytMin').onclick=function(){$('ytw').classList.toggle('min')};$('ytX').onclick=function(){$('ytw').hidden=true;$('ytF').innerHTML=''};
+(function(){var h=$('ytH'),dx,dy,dr=0;h.onpointerdown=function(e){if(e.target.closest('button'))return;var r=$('ytw').getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;dr=1;h.setPointerCapture(e.pointerId)};
+ h.onpointermove=function(e){if(!dr)return;var w=$('ytw');w.style.left=Math.max(0,e.clientX-dx)+'px';w.style.top=Math.max(0,e.clientY-dy)+'px';w.style.right=w.style.bottom='auto'};h.onpointerup=function(){dr=0}})();
+/* Гравці */
+var PL={},bc=window.BroadcastChannel?new BroadcastChannel('m3d-presence'):null,ME={id:LS.get('m3d.pid')||('p'+Math.random().toString(36).slice(2,8))};LS.set('m3d.pid',ME.id);ME.name=LS.get('m3d.pn')||('Гравець-'+ME.id.slice(-3));
+try{PL=JSON.parse(LS.get('m3d.players')||'{}')}catch(e){}
+function beat(){var d={id:ME.id,name:ME.name,proj:(pname&&pname.value)||'—',obj:objs.length,mode:em.on?'edit':'object',sel:sel?objName(sel):'',last:window.__last||'',t:Date.now()};PL[d.id]=d;if(bc)bc.postMessage(d);LS.set('m3d.players',JSON.stringify(PL))}
+if(bc)bc.onmessage=function(e){var d=e.data;if(d&&d.id&&d.id!==ME.id){d.t=Date.now();PL[d.id]=d}};
+setInterval(beat,2000);beat();
+function plDraw(){var el=$('admPl');if(!el||$('adm').hidden)return;var a=Object.keys(PL).map(function(k){return PL[k]}).sort(function(x,y){return y.t-x.t}),now=Date.now(),on=a.filter(function(p){return now-p.t<7000}).length;
+ el.innerHTML='<div class="plS"><b>'+on+'</b> онлайн · '+a.length+' всього · об’єктів: '+a.reduce(function(x,p){return x+(+p.obj||0)},0)+'</div><table class="plT"><tr><th>Гравець</th><th>Стан</th><th>Проєкт</th><th>Режим</th><th>Об’єктів</th><th>Вибрано</th><th>Остання команда</th><th>Бачили</th></tr>'+a.map(function(p){var d=(now-p.t)/1000,st=d<7?'online':d<90?'неактивний':'офлайн';return'<tr class="'+(d<7?'on':'')+'"><td>'+esc(p.name)+(p.id===ME.id?' (ти)':'')+'</td><td>'+st+'</td><td>'+esc(p.proj)+'</td><td>'+(p.mode==='edit'?'Редагування':'Об’єкт')+'</td><td>'+esc(p.obj)+'</td><td>'+esc(p.sel)+'</td><td>'+esc(String(p.last).slice(0,50))+'</td><td>'+(d<7?'зараз':Math.round(d/60)+' хв тому')+'</td></tr>'}).join('')+'</table>'}
+setInterval(plDraw,1000);
+$('plName').value=ME.name;$('plName').onchange=function(){ME.name=this.value.trim().slice(0,24)||ME.name;LS.set('m3d.pn',ME.name);beat()};
+$('plClr').onclick=function(){Object.keys(PL).forEach(function(k){if(k!==ME.id)delete PL[k]});beat();plDraw()};
 })();
 </script>
 </body>
