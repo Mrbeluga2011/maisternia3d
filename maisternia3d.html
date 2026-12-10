@@ -894,9 +894,10 @@ var KBX=[
 /* ---------- Вікіпедія як джерело знань ---------- */
 function fetchTO(url,ms){var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},ms||6000);return fetch(url,{signal:ctl.signal}).finally(function(){clearTimeout(t)})}
 async function wikiAsk(text){var topic=String(text).replace(/[?!.]+\s*$/,'').replace(/^(будь ласка[, ]*)?(скажи|розкажи|поясни|дай визначення|що таке|що це таке|що це|хто такий|хто така|хто такі|хто це|що означає|where is|what is|what are|who is|who was|tell me about|explain)\s*(мені|про)?\s*/i,'').trim();
- if(topic.length<2||topic.length>80)return null;var cyr=/[а-яіїєґ]/i.test(topic),langs=cyr?['uk','en']:['en','uk'];
+ if(topic.length<2||topic.length>80)return null;var cyr=/[а-яіїєґ]/i.test(text);topic=topic.replace(/ск[иіi][бп][иіi]д[иіi]\s*туалет[а-яіїє]*/i,'Skibidi Toilet');var langs=cyr?['uk','en']:['en','uk'];
  for(var li=0;li<langs.length;li++){var lg=langs[li];try{
-  var r=await fetchTO('https://'+lg+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(topic)+'&srlimit=1&format=json&origin=*');var j=await r.json();var h=j.query&&j.query.search&&j.query.search[0];if(!h)continue;
+  var r=await fetchTO('https://'+lg+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(topic)+'&srlimit=1&srinfo=suggestion&format=json&origin=*');var j=await r.json();var h=j.query&&j.query.search&&j.query.search[0];
+  var sg=!h&&j.query&&j.query.searchinfo&&j.query.searchinfo.suggestion;if(sg){r=await fetchTO('https://'+lg+'.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(sg)+'&srlimit=1&format=json&origin=*');j=await r.json();h=j.query&&j.query.search&&j.query.search[0]}if(!h)continue;
   var r2=await fetchTO('https://'+lg+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(h.title.replace(/ /g,'_')));var d=await r2.json();if(!d.extract||d.type==='disambiguation')continue;
   var ex=d.extract.replace(/\s*\([^)]{0,80}\)/g,'').split(/(?<=[.!?])\s+/),a='';for(var k=0;k<ex.length&&a.length<360;k++)a+=(a?' ':'')+ex[k];
   return{a:a,title:d.title||h.title,lang:lg,topic:topic}}catch(e){}}
