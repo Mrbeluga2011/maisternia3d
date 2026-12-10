@@ -217,6 +217,61 @@ body.playMode .tabs,body.playMode .ribbon,body.playMode .tools,body.playMode #si
 #side .stabs [data-st="ai"],#side .sp[data-sp="ai"],#sideRail #rAi{display:none!important}
 
 .editSideTitle{display:flex;align-items:center;gap:8px}.editSideIcon{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:7px;background:var(--soft);color:var(--accent);font-size:17px;font-weight:700}
+
+/* ===== Оновлений інтерфейс: Blender-подібна робоча зона ===== */
+:root{--accent:#329cff;--accent2:#7864ff;--panel:#15191f;--card:#1b2028;--line:#303844}
+body{background:#101318}
+.hh,.tabs,.ribbon,.tools,#side{background:#15191f;border-color:#2a303a}
+.hh{box-shadow:0 1px 0 #ffffff08}
+.tabs{gap:5px;padding:5px 10px}
+.tabs>button{border-radius:7px;padding:8px 13px;color:#aeb8c7}
+.tabs>button.on,.tabs>button:hover{background:#26374a;color:#f4f8ff}
+.tabs [data-tab="union"]{color:#8fd69b}
+.tabs [data-tab="round"]{color:#8dc5ff}
+.ribbon{border-bottom:1px solid #303844}
+.ribbon .pane{align-items:stretch;gap:0;min-height:94px}
+.ribbon .grp{padding:10px 14px;border-right:1px solid #303844;min-width:145px}
+.ribbon .grp h2{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8794a6;margin:5px 0 0}
+.ribbon .big{border-radius:7px;min-width:58px;min-height:54px}
+.ribbon .big:hover,.tools .big:hover{background:#26364a}
+.ribbon .big.on,.tools .big.on{background:#1f83df;color:white}
+#side{border-left:1px solid #303844}
+#side .stabs{background:#171c23;border-bottom:1px solid #303844}
+#side section{border-bottom:1px solid #2b323d;padding:10px}
+#side section>h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9ba8b9}
+#side button{border-radius:6px}
+#side .g3 button{min-height:32px;background:#202731;border:1px solid #343e4b}
+#side .g3 button:hover{border-color:#329cff;background:#24384c}
+#secEdit{background:linear-gradient(180deg,#1b222c,#151a21);border:1px solid #334052;border-radius:9px;margin:10px;padding:10px}
+#secEdit .editSideTitle{font-size:13px!important;color:#e5edf8!important;text-transform:none!important;letter-spacing:0!important}
+.editSideIcon{background:#203b56!important;color:#74bdff!important}
+#vp{background-color:#171c22;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px}
+#sideRail button{border-radius:7px}
+#secExpl #expl{max-height:210px;overflow:auto}
+#secProps input[type=color]{width:100%;height:28px}
+#secSel .g3 button.dng{background:#482a30;border-color:#78414a}
+#secSel .g3 button.dng:hover{background:#6a303a}
+#unionInfo,#roundInfo{color:#9daabc;line-height:1.45;max-width:720px}
+.pane[data-pane="union"] .grp{min-width:min(100%,720px);max-width:100%;padding:12px 16px}
+.pane[data-pane="union"] .grp>h2,.pane[data-pane="round"] .grp>h2{font-size:13px;text-transform:none;letter-spacing:0;color:#e7edf6;margin:0 0 5px}
+.pane[data-pane="union"] .bs button{min-width:110px;min-height:34px;font-weight:600}
+#bUnion{background:#245c36;border-color:#347d4a}
+#bSubtract{background:#49315d;border-color:#68468a}
+#bIntersect{background:#244b68;border-color:#3979a8}
+#bNegate{background:#63343a;border-color:#99505a}
+.pane[data-pane="round"] .grp{width:100%;max-width:none;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 16px}
+.pane[data-pane="round"] .grp>h2{width:100%;margin:0}
+.pane[data-pane="round"] .grp>p:first-of-type{display:none}
+.pane[data-pane="round"] .bs{align-items:center}
+.pane[data-pane="round"] label{color:#aeb9c8;font-size:12px}
+.pane[data-pane="round"] select,.pane[data-pane="round"] input[type=range]{accent-color:#329cff}
+.pane[data-pane="round"] #bApplyRound{background:#2587e4;border-color:#329cff;font-weight:700}
+.pane[data-pane="round"] #roundInfo{flex-basis:100%;margin:0}
+@media(max-width:850px){
+ .ribbon .pane{overflow-x:auto}
+ .pane[data-pane="round"] .grp{min-width:760px}
+ #side{width:min(300px,42vw)}
+}
 </style>
 </head>
 <body>
